@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { prefersReducedMotion, scrollToId } from '../../lib/scroll';
 
-/** Portada de skate: el personaje entra con un flip y se queda ahí parado. */
-export const SkateHero: React.FC<{ short: boolean; onSeen: () => void }> = ({ short, onSeen }) => {
+/** Portada de skate. Animé: el personaje entra con un flip. Real: la cámara va pegada a la rueda. */
+export const SkateHero: React.FC<{ short: boolean; onSeen: () => void; real: boolean }> = ({ short, onSeen, real }) => {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [landed, setLanded] = useState(false);
-  const first = useRef({ short, onSeen });
+  const first = useRef({ short, onSeen, real });
 
   useEffect(() => {
     let alive = true;
@@ -18,7 +18,7 @@ export const SkateHero: React.FC<{ short: boolean; onSeen: () => void }> = ({ sh
         if (!alive || !host.current) return;
         const still = prefersReducedMotion();
         stop = playFilm(host.current, {
-          name: 'flip',
+          name: first.current.real ? 'real-skate' : 'flip',
           short: first.current.short,
           still,
           hold: true,

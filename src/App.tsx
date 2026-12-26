@@ -30,6 +30,9 @@ const HERO_SKU = 'CP-MUSC-001';
 
 const StaffPanel = lazy(() => import('./components/admin/StaffPanel').then((m) => ({ default: m.StaffPanel })));
 
+/** Solo en local: botones para comparar la portada animé con la realista antes de elegir. */
+const COMPARE = import.meta.env.DEV;
+
 /** Cada película se ve entera una vez por visita; después, solo lo mejor. */
 const seen = (name: string) => sessionStorage.getItem(`cp_vio_${name}`) === '1';
 const markSeen = (name: string) => sessionStorage.setItem(`cp_vio_${name}`, '1');
@@ -60,6 +63,7 @@ export const App: React.FC = () => {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [real, setReal] = useState(COMPARE);
   const clearToast = useCallback(() => setToast(null), []);
 
   const inAdmin = currentView === 'admin' && isAdminLoggedIn;
@@ -229,7 +233,16 @@ export const App: React.FC = () => {
         )}
         {world === 'skate' && (
           <>
-            <SkateHero short={seen('flip')} onSeen={saw} />
+            <SkateHero key={String(real)} short={seen('flip') && !COMPARE} onSeen={saw} real={real} />
+            {COMPARE && (
+              <div role="group" aria-label="Versión de la portada" className="absolute left-1/2 top-24 z-30 flex -translate-x-1/2 border-2 border-white bg-night">
+                {[false, true].map((v) => (
+                  <button key={String(v)} type="button" aria-pressed={real === v} onClick={() => setReal(v)} className={`min-h-[2.75rem] whitespace-nowrap px-4 font-bold ${real === v ? 'bg-white text-night' : 'text-white hover:text-mango'}`}>
+                    {v ? 'Realista' : 'Animé'}
+                  </button>
+                ))}
+              </div>
+            )}
             <BrandWall products={here} title="Las marcas que se usan en la vereda." onPick={pickSearch} />
           </>
         )}

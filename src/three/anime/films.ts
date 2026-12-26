@@ -6,7 +6,7 @@ import { CM, inkBottle, type Bottle, type PerfumeModel } from './bottles';
 import { Ink, INK, clamp01, ease, lerp, rnd, span } from './ink';
 import { DECK, RIM, arena, ball, board, gate, street, type SetPiece } from './sets';
 
-export type FilmName = 'volcada' | 'flip' | 'perfume-basquet' | 'perfume-skate' | 'clip-invictus' | 'clip-sauvage';
+export type FilmName = 'volcada' | 'flip' | 'perfume-basquet' | 'perfume-skate' | 'clip-invictus' | 'clip-sauvage' | 'real-skate';
 
 /** Lo que se dibuja por encima del 3D en ese instante. */
 export interface Cue {
@@ -659,6 +659,7 @@ export async function createFilm(name: FilmName, renderer: THREE.WebGLRenderer, 
     case 'flip': return new Flip();
     case 'perfume-basquet': return ToPerfume.create('basquet', base, renderer);
     case 'perfume-skate': return ToPerfume.create('skate', base, renderer);
+    case 'real-skate': return (await import('../real/skate')).RealSkate.create(renderer);
     case 'clip-invictus': return new PerfumeClip('invictus');
     case 'clip-sauvage': return new PerfumeClip('sauvage');
   }
