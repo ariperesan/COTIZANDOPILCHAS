@@ -65,12 +65,12 @@ export async function initializeDatabase(): Promise<{ products: Product[]; banne
   try {
     const prodCount = await db.products.count();
     if (prodCount === 0) {
-      await db.products.bulkAdd(INITIAL_PRODUCTS);
+      await db.products.bulkPut(INITIAL_PRODUCTS);
     }
 
     const bannerCount = await db.banners.count();
     if (bannerCount === 0) {
-      await db.banners.bulkAdd(INITIAL_BANNERS);
+      await db.banners.bulkPut(INITIAL_BANNERS);
     }
 
     const products = await db.products.toArray();

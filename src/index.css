@@ -9,10 +9,10 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: #070b19;
+  background-color: #02207a;
   color: #ffffff;
-  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  overflow-x: hidden;
+  font-family: 'Sofia Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: clip;
 }
 
 /* Basketball Court & Street Patterns */
@@ -82,4 +82,75 @@ body {
 
 .sticker-slap:hover {
   transform: rotate(0deg) scale(1.02);
+}
+
+/* ---------- Tienda ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+:focus-visible { outline: 3px solid #f39a0b; outline-offset: 3px; }
+.on-light :focus-visible, .on-mango :focus-visible { outline-color: #02207a; }
+
+.shout {
+  font-family: 'Sofia Sans Extra Condensed', Impact, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 0.82;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* Boton inclinado, como el pincelazo "ORIGINAL" del flyer */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.7rem;
+  font-weight: 800;
+  font-size: 1.02rem;
+  line-height: 1.1;
+  color: #000c33;
+  transition: color 0.2s;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #f39a0b;
+  transform: skewX(-11deg);
+  transition: background-color 0.2s, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.btn:hover::before { background: #ffb02e; transform: skewX(-17deg); }
+.btn:disabled { cursor: default; }
+.btn:disabled::before { background: #d8c59f; transform: skewX(-11deg); }
+.btn-blue { color: #fff; }
+.btn-blue::before { background: #02207a; }
+.btn-blue:hover::before { background: #1f47b8; }
+.btn-line { color: inherit; }
+.btn-line::before { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+.btn-line:hover::before { background: rgb(243 154 11 / 0.18); }
+
+.field {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.6rem 0.85rem;
+  border: 2px solid rgb(0 12 51 / 0.25);
+  background: #fff;
+  color: #000c33;
+  font-size: 1rem;
+}
+.field:focus { outline: none; border-color: #02207a; }
+
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }

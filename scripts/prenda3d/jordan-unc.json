@@ -1,0 +1,10 @@
+{
+  "salida": "public/assets/3d/jordan-unc",
+  "frente": "INVENTARIO/MUSCULOSAS/JORDAN/M WHITEBLUE/IMG_0429.HEIC",
+  "espalda": "INVENTARIO/MUSCULOSAS/JORDAN/M WHITEBLUE/IMG_0432.HEIC",
+  "ancho_ref": 975,
+  "pecho_cm": 55,
+  "frente_puntos": {"sisa": [[100, 500], [815, 470]], "ruedo": [[58, 1131], [889, 1116]]},
+  "espalda_puntos": {"sisa": [[163, 528], [817, 543]], "ruedo": [[89, 1141], [883, 1155]]},
+  "cuello": [[343,144],[346,163],[352.5,186.7],[368,213.3],[391,243.3],[413.5,266.7],[441.7,293],[463,291],[483,266.7],[503,236.7],[522,203.3],[539,170],[545,155],[552,133.3],[552,100],[343,100]]
+}

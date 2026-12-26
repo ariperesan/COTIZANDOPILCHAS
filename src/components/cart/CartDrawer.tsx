@@ -1,203 +1,62 @@
 import React from 'react';
-import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Flame, MessageCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { Product } from '../../types/product';
 import { formatPriceArs } from '../../utils/formatters';
+import { CloseButton, Overlay } from '../ui/Overlay';
 
 interface CartDrawerProps {
   onOpenCheckout: () => void;
-  onSelectProduct: (product: any) => void;
+  onSelectProduct: (product: Product) => void;
+  onBrowse: () => void;
 }
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({ onOpenCheckout, onSelectProduct }) => {
-  const { cart, removeFromCart, clearCart, isCartOpen, setIsCartOpen, cartTotal, cartCount } = useCart();
-
-  if (!isCartOpen) return null;
+export const CartDrawer: React.FC<CartDrawerProps> = ({ onOpenCheckout, onSelectProduct, onBrowse }) => {
+  const { cart, removeFromCart, clearCart, isCartOpen, setIsCartOpen, cartTotal } = useCart();
+  const close = () => setIsCartOpen(false);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden animate-fadeIn">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
-        onClick={() => setIsCartOpen(false)}
-      />
-
-      {/* Slide Drawer Panel */}
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-cp-dark-card border-l-2 border-cp-royal shadow-2xl flex flex-col justify-between">
-          
-          {/* Drawer Header */}
-          <div className="p-5 sm:p-6 bg-cp-dark-surface border-b border-cp-dark-border flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-cp-royal/50 border border-cp-gold/40 text-cp-gold">
-                <ShoppingBag className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-varsity text-2xl text-white tracking-wider">
-                  TU PILCHERO ({cartCount})
-                </h3>
-                <p className="text-[11px] text-cp-gold-light uppercase font-semibold font-mono">
-                  Piezas Únicas 1 de 1 Reservadas
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setIsCartOpen(false)}
-              className="p-2 rounded-xl bg-cp-dark hover:bg-cp-royal text-gray-400 hover:text-white transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Cart Items List */}
-          <div className="flex-grow overflow-y-auto p-5 sm:p-6 space-y-4">
-            {cart.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-16">
-                <div className="w-20 h-20 rounded-2xl bg-cp-dark-surface border border-cp-dark-border flex items-center justify-center text-gray-600">
-                  <ShoppingBag className="w-10 h-10 text-cp-gold/40" />
-                </div>
-                <div className="space-y-1">
-                  <h4 className="font-heading font-bold text-lg text-white">Tu carrito está vacío</h4>
-                  <p className="text-xs text-gray-400 max-w-xs">
-                    Navegá por nuestra colección de musculosas, buzos y camisetas antes de que se agoten.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setIsCartOpen(false)}
-                  className="mt-2 px-5 py-2.5 rounded-xl bg-cp-royal hover:bg-cp-blue border border-cp-gold/40 text-cp-cream font-heading font-bold text-xs uppercase tracking-wider"
-                >
-                  Ver Catálogo Disponible
-                </button>
-              </div>
-            ) : (
-              <>
-                {/* 1 of 1 Alert */}
-                <div className="p-3 bg-cp-royal-dark/60 border border-cp-gold/40 rounded-xl flex items-center gap-2.5 text-xs text-cp-cream">
-                  <Flame className="w-4 h-4 text-cp-orange shrink-0" />
-                  <span>
-                    <strong>Recordá:</strong> Cada prenda es única en talle y modelo. Al avanzar al pedido, se asegura tu reserva.
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {cart.map(({ product }) => (
-                    <div
-                      key={product.id}
-                      className="p-3 bg-cp-dark-surface rounded-2xl border border-cp-dark-border hover:border-cp-gold/40 transition-all flex gap-3 group relative"
-                    >
-                      {/* Product Thumbnail */}
-                      <img
-                        src={product.images[0] || '/assets/logos/ISOTIPO.jpeg'}
-                        alt={product.title}
-                        onClick={() => {
-                          onSelectProduct(product);
-                          setIsCartOpen(false);
-                        }}
-                        className="w-20 h-24 object-cover rounded-xl bg-black/40 border border-cp-dark-border shrink-0 cursor-pointer group-hover:opacity-90"
-                      />
-
-                      {/* Product Info */}
-                      <div className="flex flex-col justify-between flex-grow min-w-0">
-                        <div>
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-[10px] font-bold text-cp-gold uppercase tracking-wider">
-                              {product.brand}
-                            </span>
-                            <span className="text-[10px] font-mono text-gray-400">
-                              Talle: <strong className="text-white">{product.size}</strong>
-                            </span>
-                          </div>
-
-                          <h4
-                            onClick={() => {
-                              onSelectProduct(product);
-                              setIsCartOpen(false);
-                            }}
-                            className="font-heading font-bold text-xs text-white hover:text-cp-gold transition-colors line-clamp-1 cursor-pointer mt-0.5"
-                          >
-                            {product.title}
-                          </h4>
-
-                          <p className="text-[10px] text-emerald-400 font-mono mt-0.5">
-                            {product.condition}
-                          </p>
-                        </div>
-
-                        {/* Price & Remove */}
-                        <div className="flex items-center justify-between pt-2 border-t border-cp-dark-border/60">
-                          <span className="font-varsity text-xl text-white tracking-wider">
-                            {formatPriceArs(product.priceArs)}
-                          </span>
-
-                          <button
-                            onClick={() => removeFromCart(product.id)}
-                            className="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-950/30 transition-colors"
-                            title="Quitar prenda"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="pt-2 flex justify-end">
-                  <button
-                    onClick={clearCart}
-                    className="text-[11px] text-gray-500 hover:text-rose-400 transition-colors"
-                  >
-                    Vaciar Carrito
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Drawer Footer / Checkout Actions */}
-          {cart.length > 0 && (
-            <div className="p-5 sm:p-6 bg-cp-dark-surface border-t border-cp-dark-border space-y-4">
-              
-              {/* Total Breakdown */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs text-gray-400">
-                  <span>Subtotal ({cartCount} {cartCount === 1 ? 'prenda' : 'prendas'}):</span>
-                  <span className="font-mono text-white">{formatPriceArs(cartTotal)}</span>
-                </div>
-                <div className="flex items-center justify-between text-xs text-gray-400">
-                  <span>Envío:</span>
-                  <span className="text-emerald-400 font-semibold">A convenir / Retiro en Olavarría</span>
-                </div>
-                <div className="pt-2 border-t border-cp-dark-border flex items-baseline justify-between">
-                  <span className="font-heading font-bold text-sm text-white uppercase">Total Pedido:</span>
-                  <span className="font-varsity text-3xl text-cp-gold tracking-wider">
-                    {formatPriceArs(cartTotal)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Checkout CTA */}
-              <button
-                onClick={() => {
-                  setIsCartOpen(false);
-                  onOpenCheckout();
-                }}
-                className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cp-gold to-cp-orange hover:from-cp-orange hover:to-cp-gold text-cp-dark font-heading font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-street-gold hover:shadow-glow-gold active:scale-98 transition-all duration-200"
-              >
-                <span>Finalizar Pedido / Reservar</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <div className="flex items-center justify-center gap-2 text-[11px] text-gray-400">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Coordinación directa por WhatsApp oficial</span>
-              </div>
-
-            </div>
-          )}
-
-        </div>
+    <Overlay open={isCartOpen} onClose={close} label="Carrito" from="right" className="flex w-full max-w-lg flex-col">
+      <div className="flex items-center justify-between bg-court p-3 pl-6 text-white md:p-4 md:pl-8">
+        <h2 className="shout text-5xl text-mango">Tu carrito</h2>
+        <CloseButton onClick={close} />
       </div>
-    </div>
+
+      {cart.length === 0 ? (
+        <div className="flex flex-1 flex-col items-start justify-center gap-5 px-6 md:px-8">
+          <p className="shout text-6xl text-court">Todavía está vacío</p>
+          <p className="text-lg">Cada prenda es única: si te gusta una, no la dejes pasar.</p>
+          <button type="button" className="btn" onClick={() => { close(); onBrowse(); }}>Ver las pilchas</button>
+        </div>
+      ) : (
+        <>
+          <ul className="flex-1 px-6 md:px-8">
+            {cart.map(({ product }) => (
+              <li key={product.id} className="flex gap-4 border-b-2 border-night/15 py-5">
+                <button type="button" aria-label={`Ver ${product.title}`} onClick={() => { close(); onSelectProduct(product); }} className="shrink-0">
+                  <img src={product.images[0] || '/assets/cutouts/isotipo.webp'} alt="" className="h-32 w-24 object-cover" />
+                </button>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <p className="font-bold leading-snug">{product.title}</p>
+                  <p className="mt-1">Talle {product.size}</p>
+                  <div className="mt-auto flex items-end justify-between">
+                    <span className="shout text-3xl text-court">{formatPriceArs(product.priceArs)}</span>
+                    <button type="button" onClick={() => removeFromCart(product.id)} aria-label={`Quitar ${product.title}`} className="py-1 font-semibold underline underline-offset-4 hover:text-flame">Quitar</button>
+                  </div>
+                </div>
+              </li>
+            ))}
+            <li className="py-4"><button type="button" onClick={clearCart} className="py-1 font-semibold underline underline-offset-4 hover:text-flame">Vaciar carrito</button></li>
+          </ul>
+          <div className="sticky bottom-0 bg-cream px-6 py-5 md:px-8">
+            <div className="flex items-baseline justify-between">
+              <span className="text-lg font-bold">Total</span>
+              <span className="shout text-5xl">{formatPriceArs(cartTotal)}</span>
+            </div>
+            <p className="mt-1">El envío se coordina por WhatsApp. Retirar en Olavarría es gratis.</p>
+            <button type="button" className="btn mt-4 w-[calc(100%-1rem)] !mx-2 !min-h-[3.4rem]" onClick={() => { close(); onOpenCheckout(); }}>Hacer el pedido</button>
+          </div>
+        </>
+      )}
+    </Overlay>
   );
 };

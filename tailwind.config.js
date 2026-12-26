@@ -7,6 +7,11 @@ export default {
   theme: {
     extend: {
       colors: {
+        court: { DEFAULT: '#02207a', deep: '#011657', line: '#1f47b8' },
+        night: '#000c33',
+        mango: { DEFAULT: '#f39a0b', deep: '#d97f00' },
+        flame: '#d4480a',
+        cream: { DEFAULT: '#f6dbaf', light: '#fdf0d8' },
         cp: {
           royal: {
             DEFAULT: '#032677',
@@ -45,10 +50,11 @@ export default {
         }
       },
       fontFamily: {
-        varsity: ['"Bebas Neue"', 'Impact', 'sans-serif'],
-        graffiti: ['"Permanent Marker"', 'cursive'],
-        heading: ['"Montserrat"', 'sans-serif'],
-        sans: ['"Space Grotesk"', 'sans-serif'],
+        display: ['"Sofia Sans Extra Condensed"', 'Impact', 'sans-serif'],
+        varsity: ['"Sofia Sans Extra Condensed"', 'Impact', 'sans-serif'],
+        graffiti: ['"Sofia Sans Extra Condensed"', 'Impact', 'sans-serif'],
+        heading: ['"Sofia Sans"', 'sans-serif'],
+        sans: ['"Sofia Sans"', 'sans-serif'],
       },
       boxShadow: {
         'glow-gold': '0 0 20px rgba(232, 140, 9, 0.45)',

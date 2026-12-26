@@ -18,9 +18,8 @@ La paleta y estilo se extrajeron directamente de los archivos oficiales de marca
 | **Midnight Shadow** | `#070b19` / `#0d1428` | Fondo asfalto streetwear oscuro de alto contraste |
 
 ### Tipografías
-- **Varsity Basketball**: *Bebas Neue* (Títulos de impacto, dorsales, marcas y precios).
-- **Graffiti Underground**: *Permanent Marker* (Lemas callejeros y frases del flyer).
-- **Modern Street**: *Space Grotesk* y *Montserrat* (Especificaciones técnicas, medidas en cm y botones).
+- **Títulos y precios**: *Sofia Sans Extra Condensed* (itálica, 900).
+- **Textos**: *Sofia Sans*.
 
 ---
 
@@ -37,7 +36,7 @@ La paleta y estilo se extrajeron directamente de los archivos oficiales de marca
   - 👕 **REMERAS** (Heavyweight pre-lavadas con mini swoosh/bordados)
   - 🧢 **VICERAS** (Snapbacks retro de lana con bordado 3D)
   - 👟 **ZAPATILLAS** (Nike Dunk, Jordan Retro, calzado skate)
-- **Modal de Detalle con Zoom**: Inspección minuciosa de costuras, bordados y etiquetas interiores con zoom interactivo.
+- **Detalle de prenda**: fotos, medidas y visor 3D. Cada prenda tiene enlace propio: `/?prenda=SKU`.
 
 ### 2. Carrito Sólido con Regla de Unidad Única
 - Cada prenda es única: el carrito no permite agregar duplicados.
@@ -60,6 +59,18 @@ La paleta y estilo se extrajeron directamente de los archivos oficiales de marca
 - **Backup & Respaldo JSON**:
   - Exportación con un click de todo el catálogo en JSON.
   - Importación y restauración sin pérdida de datos gracias a **Dexie.js (IndexedDB)** local-first.
+
+---
+
+## 🧊 Prendas en 3D
+
+El modelo se arma con dos fotos reales de la prenda, frente y espalda, apoyada en plano.
+
+1. Copiar `scripts/prenda3d/jordan-unc.json` y completar las fotos y los puntos de la prenda nueva.
+2. Correr `python scripts/prenda3d/prenda3d.py scripts/prenda3d/<prenda>.json`. Las texturas salen en `public/assets/3d/`.
+3. Sumar el SKU en `src/three/models.ts`.
+
+Con la sesión del equipo iniciada, el detalle de una prenda en 3D permite bajar una foto o un video de 8 segundos (9:16 o 4:5) para redes.
 
 ---
 
