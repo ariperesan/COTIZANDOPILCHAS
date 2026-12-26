@@ -99,27 +99,36 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
+  /** Avisa si la base no tomó el cambio, en vez de dar por hecho que salió bien. */
+  const attempt = async (change: Promise<unknown>, done: string) => {
+    try {
+      await change;
+      onShowToast(done);
+      return true;
+    } catch (err) {
+      console.error(err);
+      onShowToast('No se guardó el cambio. Revisá la conexión y probá de nuevo.');
+      return false;
+    }
+  };
+
   const handleStatusChange = async (id: string, newStatus: ProductStatus) => {
-    await updateStatus(id, newStatus);
-    onShowToast(`Estado actualizado a: ${newStatus.toUpperCase()}`);
+    await attempt(updateStatus(id, newStatus), `Estado actualizado a: ${newStatus.toUpperCase()}`);
   };
 
   const handleDeleteProduct = async (id: string, title: string) => {
     if (window.confirm(`¿Seguro que querés eliminar "${title}" del inventario?`)) {
-      await deleteProduct(id);
-      onShowToast('Prenda eliminada del catálogo.');
+      await attempt(deleteProduct(id), 'Prenda eliminada del catálogo.');
     }
   };
 
   const handleToggleBanner = async (banner: BannerSlide) => {
-    await saveBanner({ ...banner, active: !banner.active });
-    onShowToast(`Banner "${banner.tag}" ${!banner.active ? 'activado' : 'desactivado'}.`);
+    await attempt(saveBanner({ ...banner, active: !banner.active }), `Banner "${banner.tag}" ${!banner.active ? 'activado' : 'desactivado'}.`);
   };
 
   const handleDeleteBanner = async (id: string) => {
     if (window.confirm('¿Deseás eliminar este banner del carrusel?')) {
-      await deleteBanner(id);
-      onShowToast('Banner eliminado.');
+      await attempt(deleteBanner(id), 'Banner eliminado.');
     }
   };
 
@@ -137,15 +146,12 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       active: true,
       order: banners.length + 1,
     };
-    await saveBanner(newSlide);
-    setIsNewBannerOpen(false);
-    onShowToast('¡Nueva promo/banner añadida al carrusel!');
+    if (await attempt(saveBanner(newSlide), '¡Nueva promo/banner añadida al carrusel!')) setIsNewBannerOpen(false);
   };
 
   const handleDeleteOrder = async (id: string) => {
     if (window.confirm('¿Deseás eliminar este registro de orden?')) {
-      await deleteOrder(id);
-      onShowToast('Orden eliminada.');
+      await attempt(deleteOrder(id), 'Orden eliminada.');
     }
   };
 
@@ -167,7 +173,9 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (!window.confirm('Importar reemplaza el inventario de TODOS los dispositivos por el del archivo. ¿Seguimos?')) return;
 
     const reader = new FileReader();
     reader.onload = async (event) => {
@@ -176,16 +184,18 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
         const count = await importCatalog(text);
         onShowToast(`¡Se restauraron ${count} prendas y configuraciones con éxito!`);
       } catch (err) {
-        onShowToast('El archivo JSON no tiene un formato válido.');
+        console.error(err);
+        onShowToast(
+          err instanceof SyntaxError ? 'El archivo JSON no tiene un formato válido.' : 'No se pudo completar la importación. Revisá la conexión y probá de nuevo.'
+        );
       }
     };
     reader.readAsText(file);
   };
 
   const handleReset = async () => {
-    if (window.confirm('¿Deseás restaurar los datos predeterminados de fábrica?')) {
-      await resetCatalog();
-      onShowToast('Datos restaurados a valores iniciales.');
+    if (window.confirm('Esto reemplaza las prendas y promos de TODOS los dispositivos por las de ejemplo. Los pedidos no se tocan. ¿Seguro? Conviene exportar un backup antes.')) {
+      await attempt(resetCatalog(), 'Datos restaurados a valores iniciales.');
     }
   };
 
@@ -829,7 +839,7 @@ export const InventoryDashboard: React.FC<InventoryDashboardProps> = ({
       <div className="bg-cp-dark-surface p-4 rounded-2xl border border-cp-dark-border flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-2 text-gray-400">
           <Sparkles className="w-4 h-4 text-cp-gold" />
-          <span>Base de datos local segura (Dexie / IndexedDB). Prendas, tickets y banners respaldados.</span>
+          <span>Base de datos en línea. Los cambios se ven en todos los dispositivos.</span>
         </div>
 
         <div className="flex items-center gap-3">

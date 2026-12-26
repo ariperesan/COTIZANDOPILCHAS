@@ -7,7 +7,9 @@ node_modules
 dist
 dist-ssr
 *.local
-.env*
+# .env se sube: solo lleva datos públicos (URL y clave publicable)
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*
@@ -26,3 +28,5 @@ dist-ssr
 /FLYRS/
 /LOGOS/
 /MERCH/
+
+supabase/.temp

@@ -6,7 +6,8 @@ import { useInventory } from '../../context/InventoryContext';
 import { CheckoutCustomerData, ShippingMethod, PaymentPreference, OrderRecord } from '../../types/cart';
 import { formatPriceArs } from '../../utils/formatters';
 import { generateCartOrderWhatsAppUrl } from '../../utils/whatsapp';
-import { dbSaveOrder } from '../../db/dexieDb';
+import { placeOrder, type OrderProblem } from '../../db/store';
+import { NotConnectedError } from '../../db/supabase';
 import { CloseButton, Overlay } from '../ui/Overlay';
 
 interface CheckoutModalProps {
@@ -21,7 +22,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onShowToast,
 }) => {
   const { cart, cartTotal, clearCart } = useCart();
-  const { updateStatus } = useInventory();
+  const { refreshProducts } = useInventory();
 
   const [formData, setFormData] = useState<CheckoutCustomerData>({
     fullName: '',
@@ -71,28 +72,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setIsSubmitting(true);
 
     try {
-      const orderNumber = `CP-${Date.now().toString().slice(-5)}`;
-      const productsInOrder = cart.map((i) => i.product);
+      // Reserva y pedido van juntos en la base: si otra persona se adelantó, no se reserva nada.
+      const order = await placeOrder(cart.map((i) => i.product.id), cartTotal, formData);
 
-      const newOrder: OrderRecord = {
-        id: crypto.randomUUID(),
-        orderNumber,
-        items: productsInOrder,
-        totalArs: cartTotal,
-        customer: formData,
-        createdAt: new Date().toISOString(),
-        status: 'pendiente',
-      };
-
-      // 1. Guardar orden en Dexie
-      await dbSaveOrder(newOrder);
-
-      // 2. Dar de baja o marcar como reservadas las prendas en la tienda
-      for (const item of productsInOrder) {
-        await updateStatus(item.id, 'reservado');
-      }
-
-      // 3. Celebración de confetti callejero
+      // Celebración de confetti callejero
       confetti({
         particleCount: 120,
         spread: 80,
@@ -100,12 +83,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         colors: ['#e88c09', '#032677', '#ff5500', '#f6dbaf'],
       });
 
-      // 4. Preparar link a WhatsApp
-      const waUrl = generateCartOrderWhatsAppUrl(productsInOrder, formData, cartTotal, orderNumber);
+      // Preparar link a WhatsApp
+      const waUrl = generateCartOrderWhatsAppUrl(order.items, order.customer, order.totalArs, order.orderNumber);
 
-      // 5. Guardar orden local para mostrar pantalla de éxito
-      setCompletedOrder(newOrder);
+      // Mostrar pantalla de éxito
+      setCompletedOrder(order);
       clearCart();
+      refreshProducts();
 
       // Abrir WhatsApp automáticamente
       setTimeout(() => {
@@ -114,7 +98,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     } catch (err) {
       console.error('Error procesando pedido:', err);
-      onShowToast('No se pudo guardar el pedido. Probá de nuevo.');
+      const problem = (err as { message?: string })?.message as OrderProblem | undefined;
+      if (err instanceof NotConnectedError) {
+        onShowToast('Todavía no tomamos pedidos por la web. Escribinos por WhatsApp.');
+      } else if (problem === 'prenda_no_disponible') {
+        await refreshProducts();
+        onShowToast('Alguien reservó una de tus prendas recién. La sacamos del carrito; revisá el pedido.');
+      } else if (problem === 'precio_cambiado') {
+        await refreshProducts();
+        onShowToast('Cambió el precio de una prenda. Revisá el total antes de enviar.');
+      } else if (problem === 'datos_invalidos') {
+        onShowToast('Revisá tu nombre y tu número de WhatsApp.');
+      } else {
+        onShowToast('No se pudo guardar el pedido. Probá de nuevo.');
+      }
     } finally {
       setIsSubmitting(false);
     }

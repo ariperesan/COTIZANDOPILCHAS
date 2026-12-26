@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { Product } from '../types/product';
 import { CartItem } from '../types/cart';
+import { useInventory } from './InventoryContext';
 
 interface CartContextType {
   cart: CartItem[];
@@ -18,7 +19,8 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 const CART_STORAGE_KEY = 'cp_cart_items_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cart, setCart] = useState<CartItem[]>(() => {
+  const { products, loading } = useInventory();
+  const [saved, setCart] = useState<CartItem[]>(() => {
     try {
       const stored = localStorage.getItem(CART_STORAGE_KEY);
       return stored ? JSON.parse(stored) : [];
@@ -29,13 +31,26 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  // Precio y estado siempre salen del stock actual, no de lo guardado al agregar.
+  const cart = useMemo(
+    () => saved.map((i) => ({ ...i, product: products.find((p) => p.id === i.product.id) ?? i.product })),
+    [saved, products]
+  );
+
+  // Lo que otra persona ya reservó, o se sacó de la tienda, sale solo del carrito.
+  useEffect(() => {
+    if (loading || products.length === 0) return;
+    const free = new Set(products.filter((p) => p.status === 'disponible').map((p) => p.id));
+    setCart((prev) => (prev.every((i) => free.has(i.product.id)) ? prev : prev.filter((i) => free.has(i.product.id))));
+  }, [products, loading]);
+
   useEffect(() => {
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(saved));
     } catch (e) {
       console.error('Error saving cart to storage:', e);
     }
-  }, [cart]);
+  }, [saved]);
 
   const addToCart = (product: Product): { success: boolean; message: string } => {
     if (product.status === 'vendido') {

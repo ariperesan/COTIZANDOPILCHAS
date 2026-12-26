@@ -51,6 +51,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       : ['/assets/logos/ISOTIPO.jpeg']
   );
   const [newImageUrl, setNewImageUrl] = useState('');
+  const [saving, setSaving] = useState(false);
 
   if (!isOpen) return null;
 
@@ -119,9 +120,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
+    setSaving(true);
     try {
       if (productToEdit) {
-        await updateProduct(productPayload);
+        await updateProduct(productPayload, status !== productToEdit.status);
         onShowToast('¡Prenda actualizada correctamente!');
       } else {
         await addProduct(productPayload);
@@ -130,7 +132,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Error guardando producto:', err);
-      onShowToast('Hubo un error al guardar la prenda.');
+      onShowToast('No se pudo guardar la prenda. Revisá la conexión y probá de nuevo.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -417,10 +421,11 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             </button>
             <button
               type="submit"
+              disabled={saving}
               className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cp-gold to-cp-orange hover:from-cp-orange hover:to-cp-gold text-cp-dark font-heading font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 shadow-street-gold"
             >
               <Check className="w-4 h-4" />
-              <span>{productToEdit ? 'Guardar Cambios' : 'Incorporar Prenda al Catálogo'}</span>
+              <span>{saving ? 'Guardando…' : productToEdit ? 'Guardar Cambios' : 'Incorporar Prenda al Catálogo'}</span>
             </button>
           </div>
 

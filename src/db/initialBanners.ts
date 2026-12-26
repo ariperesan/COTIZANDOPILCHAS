@@ -1,0 +1,40 @@
+import { BannerSlide } from '../types/promo';
+
+export const INITIAL_BANNERS: BannerSlide[] = [
+  {
+    id: 'banner-1',
+    tag: 'DROP EXCLUSIVO 2026',
+    title: 'COTIZANDO PILCHAS',
+    subtitle: 'Venta de ropa seleccionada original y vintage. Piezas únicas 1 de 1 bordadas, cero estampas.',
+    buttonText: 'Explorar Catálogo',
+    targetCategory: 'TODAS',
+    imageUrl: '/assets/logos/IMAGOTIPO.jpeg',
+    bgGradient: 'from-cp-royal-deep via-cp-royal to-cp-dark',
+    active: true,
+    order: 1,
+  },
+  {
+    id: 'banner-2',
+    tag: 'BLACK FRIDAY & PROMOS',
+    title: 'OFERTAS RELÁMPAGO EN PIEZAS ÚNICAS',
+    subtitle: 'Descuentos especiales por tiempo limitado en buzos y camperas vintage de colección.',
+    buttonText: 'Ver Buzos en Promo',
+    targetCategory: 'BUZOS',
+    imageUrl: '/assets/flyrs/FLYERGENAI.jpeg',
+    bgGradient: 'from-amber-950 via-cp-royal-dark to-cp-dark',
+    active: true,
+    order: 2,
+  },
+  {
+    id: 'banner-3',
+    tag: 'HARDWOOD CLASSICS & SKATE',
+    title: 'CAMISETAS & SNEAKERS DE PRIMERAS MARCAS',
+    subtitle: 'Equipos legendarios de la NBA, Jordan, Nike SB y gorras snapback con bordados 3D.',
+    buttonText: 'Ver Camisetas',
+    targetCategory: 'CAMISETAS',
+    imageUrl: '/assets/merch/BOLSA.jpeg',
+    bgGradient: 'from-blue-950 via-cp-royal to-cp-dark',
+    active: true,
+    order: 3,
+  },
+];

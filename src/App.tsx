@@ -24,7 +24,7 @@ import { scrollToId, scrollToY, startSmoothScroll } from './lib/scroll';
 const HERO_SKU = 'CP-MUSC-001';
 
 export const App: React.FC = () => {
-  const { products, banners, loading } = useInventory();
+  const { products, banners, loading, failed, refreshProducts } = useInventory();
   const { cart, addToCart } = useCart();
   const { isAdminLoggedIn } = useAuth();
 
@@ -146,6 +146,8 @@ export const App: React.FC = () => {
         <TeamRafters products={products} onPick={pickSearch} />
         <Catalog
           loading={loading}
+          failed={failed}
+          onRetry={refreshProducts}
           items={items}
           sizes={sizes}
           banners={activeBanners}

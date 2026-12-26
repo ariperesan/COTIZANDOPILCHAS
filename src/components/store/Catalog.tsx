@@ -10,6 +10,8 @@ export type SortBy = 'featured' | 'price_asc' | 'price_desc' | 'newest';
 
 interface CatalogProps {
   loading: boolean;
+  failed: boolean;
+  onRetry: () => void;
   items: Product[];
   sizes: string[];
   banners: BannerSlide[];
@@ -117,6 +119,12 @@ export const Catalog: React.FC<CatalogProps> = (c) => {
 
         {c.loading ? (
           <p className="py-24 text-xl font-semibold">Cargando las pilchas…</p>
+        ) : c.failed ? (
+          <div className="flex min-h-[46svh] flex-col items-start justify-center gap-5 py-14">
+            <p className="shout text-[clamp(3rem,7vw,6.5rem)] text-court">No pudimos cargar las pilchas</p>
+            <p className="max-w-[46ch] text-xl">Revisá tu conexión y probá de nuevo.</p>
+            <button type="button" onClick={c.onRetry} className="btn btn-blue">Probar de nuevo</button>
+          </div>
         ) : c.items.length === 0 ? (
           <div className="flex min-h-[46svh] flex-col items-start justify-center gap-5 py-14">
             <p className="shout text-[clamp(3rem,7vw,6.5rem)] text-court">Hoy no hay {wanted}</p>

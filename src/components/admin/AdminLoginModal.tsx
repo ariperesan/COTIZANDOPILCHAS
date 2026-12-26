@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { X, Lock, KeyRound, ShieldAlert, ArrowRight } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, type LoginResult } from '../../context/AuthContext';
+
+const ERRORS: Record<Exclude<LoginResult, 'ok'>, string> = {
+  datos_incorrectos: 'El email o la clave no coinciden.',
+  sin_permiso: 'Esta cuenta no es del equipo.',
+  sin_conexion: 'No se pudo conectar. Probá de nuevo.',
+  sin_configurar: 'Falta conectar la base de datos (ver README).',
+};
 
 interface AdminLoginModalProps {
   isOpen: boolean;
@@ -17,20 +24,24 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 }) => {
   const { loginAdmin } = useAuth();
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginAdmin(password)) {
-      setError(false);
+    setError(null);
+    setBusy(true);
+    const result = await loginAdmin(email, password);
+    setBusy(false);
+    if (result === 'ok') {
       setPassword('');
       onShowToast('¡Bienvenido al Panel de Staff de Cotizando Pilchas!');
       onSuccess();
     } else {
-      setError(true);
-      onShowToast('Clave de acceso incorrecta.');
+      setError(ERRORS[result]);
     }
   };
 
@@ -72,18 +83,34 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
+            <label htmlFor="staff-email" className="text-xs text-gray-300 font-semibold block">
+              Email:
+            </label>
+            <input
+              id="staff-email"
+              type="email"
+              required
+              autoFocus
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full bg-cp-dark border border-cp-dark-border focus:border-cp-gold rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div className="space-y-1.5">
             <label className="text-xs text-gray-300 font-semibold block">
-              PIN / Clave de Acceso Staff:
+              Clave:
             </label>
             <div className="relative">
               <input
                 type="password"
                 required
-                autoFocus
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  setError(false);
+                  setError(null);
                 }}
                 placeholder="Ingresá la clave..."
                 className={`w-full bg-cp-dark border rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors ${
@@ -95,20 +122,17 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 
             {error && (
               <p className="text-xs text-rose-400 flex items-center gap-1 mt-1">
-                <ShieldAlert className="w-3.5 h-3.5" /> Clave incorrecta. Probá nuevamente.
+                <ShieldAlert className="w-3.5 h-3.5" /> {error}
               </p>
             )}
           </div>
 
-          <p className="text-[11px] text-gray-400 bg-cp-dark/60 p-2.5 rounded-xl border border-cp-dark-border">
-            💡 <em>Clave de staff de fábrica:</em> <code className="text-cp-gold font-mono font-bold">pilchas2026</code>
-          </p>
-
           <button
             type="submit"
+            disabled={busy}
             className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cp-royal to-cp-blue hover:from-cp-gold hover:to-cp-orange hover:text-cp-dark text-white font-heading font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-street-gold transition-all"
           >
-            <span>Ingresar al Panel</span>
+            <span>{busy ? 'Entrando…' : 'Ingresar al Panel'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>

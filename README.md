@@ -48,8 +48,7 @@ La paleta y estilo se extrajeron directamente de los archivos oficiales de marca
   - Al completar la orden, se activa la lluvia de confetti callejero y la prenda se marca automáticamente como reservada.
 
 ### 3. Panel de Administración & Gestión de Inventario (Staff)
-- **Acceso por PIN**:
-  - Clave predeterminada de fábrica: `pilchas2026` (o `dragoncourt`).
+- **Acceso con cuenta propia**: cada persona del equipo entra con su email y su clave. No hay claves en el código.
 - **Dashboard de Métricas**:
   - Total de prendas, prendas disponibles, reservadas con seña, vendidas (Sold Out) y valorización total del stock activo.
 - **Acciones Rápidas con 1 Click**:
@@ -58,7 +57,26 @@ La paleta y estilo se extrajeron directamente de los archivos oficiales de marca
   - Subir múltiples fotos locales desde la PC o ingresar URLs.
 - **Backup & Respaldo JSON**:
   - Exportación con un click de todo el catálogo en JSON.
-  - Importación y restauración sin pérdida de datos gracias a **Dexie.js (IndexedDB)** local-first.
+  - Importar reemplaza el inventario de todos los dispositivos por el del archivo.
+
+---
+
+## 🗄️ Base de datos (Supabase)
+
+El stock, las promos y los pedidos viven en una base en línea, compartida por todos los dispositivos. Al hacer un pedido, la base reserva todas las prendas en un solo paso: si alguien se adelantó, no se reserva ninguna. Los pedidos solo los ve el equipo.
+
+1. Crear un proyecto en [supabase.com](https://supabase.com).
+2. En **SQL Editor**, correr el archivo de `supabase/migrations/` y después `supabase/seed.sql`.
+3. En **Authentication > Users**, crear un usuario por persona del equipo.
+4. Darle permiso a cada uno en **SQL Editor**:
+   ```sql
+   insert into public.staff (user_id) select id from auth.users where email = 'EMAIL_DE_LA_PERSONA';
+   ```
+5. Copiar `.env.example` como `.env` y completar la URL y la clave **publicable** (`sb_publishable_...`). Son datos públicos y se suben al repo. La clave **secreta** no se usa ni se pega en ningún lado.
+
+Sin `.env`, la tienda muestra el catálogo de ejemplo y no toma pedidos.
+
+Para quitarle el acceso a alguien, borrar su fila de `public.staff`.
 
 ---
 
