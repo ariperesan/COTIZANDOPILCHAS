@@ -1,7 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { MenuDrawer } from './components/layout/MenuDrawer';
 import { Footer } from './components/layout/Footer';
+import { WorldSwitch } from './components/layout/WorldSwitch';
+import { SkateHero } from './components/store/SkateHero';
+import { PerfumesPage } from './components/store/PerfumesPage';
+import { PerfumeBridge } from './components/store/PerfumeBridge';
+import { FilmOverlay, type Playing } from './three/FilmOverlay';
 import { Hero } from './components/store/Hero';
 import { BrandWall } from './components/store/BrandWall';
 import { TeamRafters } from './components/store/TeamRafters';
@@ -10,18 +15,29 @@ import { Manifesto } from './components/store/Manifesto';
 import { ProductModal } from './components/store/ProductModal';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { CheckoutModal } from './components/cart/CheckoutModal';
-import { AdminLoginModal } from './components/admin/AdminLoginModal';
-import { InventoryDashboard } from './components/admin/InventoryDashboard';
+import { StaffLogin } from './components/admin/StaffLogin';
 import { Toast } from './components/ui/Toast';
 import { useInventory } from './context/InventoryContext';
 import { useCart } from './context/CartContext';
 import { useAuth } from './context/AuthContext';
-import { Product, ProductCategory } from './types/product';
-import { matchesSearch } from './lib/catalog';
-import { scrollToId, scrollToY, startSmoothScroll } from './lib/scroll';
+import { Product, ProductCategory, World } from './types/product';
+import { CATEGORIES, matchesSearch } from './lib/catalog';
+import { WORLDS, hashOf, sectionOf, worldFromHash } from './lib/worlds';
+import { prefersReducedMotion, scrollToId, scrollToY, startSmoothScroll } from './lib/scroll';
 
 /** Prenda que abre la portada: la que tiene el modelo 3D. */
 const HERO_SKU = 'CP-MUSC-001';
+
+const StaffPanel = lazy(() => import('./components/admin/StaffPanel').then((m) => ({ default: m.StaffPanel })));
+
+/** Cada película se ve entera una vez por visita; después, solo lo mejor. */
+const seen = (name: string) => sessionStorage.getItem(`cp_vio_${name}`) === '1';
+const markSeen = (name: string) => sessionStorage.setItem(`cp_vio_${name}`, '1');
+/** Película de entrada: solo en la portada y sin enlace directo a una prenda. */
+const opening = (): Playing | null =>
+  worldFromHash() === 'basquet' && !new URLSearchParams(window.location.search).has('prenda') && !prefersReducedMotion()
+    ? { name: 'volcada', short: seen('volcada') }
+    : null;
 
 export const App: React.FC = () => {
   const { products, banners, loading, failed, refreshProducts } = useInventory();
@@ -29,6 +45,10 @@ export const App: React.FC = () => {
   const { isAdminLoggedIn } = useAuth();
 
   const [currentView, setCurrentView] = useState<'store' | 'admin'>('store');
+  const [world, setWorld] = useState<World>(worldFromHash);
+  const [cameFrom, setCameFrom] = useState<World>('basquet');
+  const [film, setFilm] = useState<Playing | null>(opening);
+  const [covered, setCovered] = useState(film?.name === 'volcada');
   const [category, setCategory] = useState<ProductCategory | 'TODAS'>('TODAS');
   const [size, setSize] = useState('TODOS');
   const [onlyAvailable, setOnlyAvailable] = useState(true);
@@ -61,7 +81,7 @@ export const App: React.FC = () => {
   }, [loading]);
   const openProduct = useCallback((p: Product | null) => {
     setSelectedProduct(p);
-    window.history.replaceState(null, '', p ? `/?prenda=${encodeURIComponent(p.sku)}` : '/');
+    window.history.replaceState(null, '', p ? `/?prenda=${encodeURIComponent(p.sku)}${window.location.hash}` : `/${window.location.hash}`);
   }, []);
 
   const counts = useMemo(() => {
@@ -70,12 +90,14 @@ export const App: React.FC = () => {
     available.forEach((p) => (c[p.category] = (c[p.category] || 0) + 1));
     return c;
   }, [products]);
-  const sizes = useMemo(() => Array.from(new Set(products.map((p) => p.size).filter(Boolean))), [products]);
-  const activeBanners = useMemo(() => banners.filter((b) => b.active), [banners]);
+  const here = useMemo(() => products.filter((p) => sectionOf(p) === world), [products, world]);
+  const categories = useMemo(() => CATEGORIES.filter((c) => c.id === 'TODAS' || here.some((p) => p.category === c.id)), [here]);
+  const sizes = useMemo(() => Array.from(new Set(here.map((p) => p.size).filter(Boolean))), [here]);
+  const activeBanners = useMemo(() => banners.filter((b) => b.active && world !== 'perfumes' && categories.some((c) => c.id === (b.targetCategory || 'TODAS'))), [banners, categories, world]);
 
   const items = useMemo(
     () =>
-      products
+      here
         .filter(
           (p) =>
             (category === 'TODAS' || p.category === category) &&
@@ -89,7 +111,7 @@ export const App: React.FC = () => {
           if (sortBy === 'newest') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
           return Number(!!b.featured) - Number(!!a.featured);
         }),
-    [products, category, size, onlyAvailable, query, sortBy]
+    [here, category, size, onlyAvailable, query, sortBy]
   );
 
   const reset = () => {
@@ -97,6 +119,57 @@ export const App: React.FC = () => {
     setSize('TODOS');
     setQuery('');
   };
+  const enter = (w: World) => {
+    reset();
+    setWorld(w);
+    window.history.pushState(null, '', `/${hashOf(w)}`);
+    scrollToY(0, true);
+  };
+  /** Cambia de sección. De la ropa a los perfumes se pasa con la película. */
+  const goWorld = (w: World) => {
+    setMenuOpen(false);
+    setSelectedProduct(null);
+    if (w === world) return scrollToY(0);
+    setCameFrom(world);
+    if (prefersReducedMotion()) return enter(w);
+    if (w === 'perfumes') {
+      const name = world === 'skate' ? 'perfume-skate' : 'perfume-basquet';
+      return setFilm({ name, short: seen(name) });
+    }
+    if (w === 'basquet') {
+      setCovered(true);
+      setFilm({ name: 'volcada', short: seen('volcada') });
+    }
+    enter(w);
+  };
+  const filmDone = () => {
+    if (!film) return;
+    markSeen(film.name);
+    if (film.name !== 'volcada') enter('perfumes');
+    setCovered(false);
+    setFilm(null);
+  };
+  // Botones atrás y adelante del navegador.
+  useEffect(() => {
+    const back = () => {
+      setFilm(null);
+      setCovered(false);
+      setWorld((old) => {
+        const next = worldFromHash();
+        if (next !== old) {
+          setCameFrom(old);
+          setCategory('TODAS');
+          setSize('TODOS');
+          setQuery('');
+          scrollToY(0, true);
+        }
+        return next;
+      });
+    };
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
   const go = (id: string) => {
     setMenuOpen(false);
     requestAnimationFrame(() => scrollToId(id));
@@ -107,29 +180,35 @@ export const App: React.FC = () => {
     go('catalogo-lista');
   };
   const pickCategory = (c: ProductCategory | 'TODAS') => {
-    reset();
+    const inside = (w: World) => products.some((p) => p.category === c && p.status === 'disponible' && sectionOf(p) === w);
+    const other = !inside(world) && WORLDS.find((w) => inside(w.id));
+    if (other) enter(other.id);
+    else reset();
     setCategory(c);
     go('catalogo-lista');
   };
   const add = (p: Product) => {
     const res = addToCart(p);
-    if (res.success) openProduct(null);
-    setToast(res.message);
+    if (res.success) openProduct(null); // el carrito se abre solo: no hace falta avisar
+    else setToast(res.message);
   };
+  const saw = useCallback(() => markSeen('flip'), []);
   const isInCart = (id: string) => cart.some((i) => i.product.id === id);
   const openAdmin = () => (isAdminLoggedIn ? setCurrentView('admin') : setAdminLoginOpen(true));
+
+  const viewFromPanel = (p: Product) => {
+    setWorld(sectionOf(p));
+    window.history.replaceState(null, '', `/${hashOf(sectionOf(p))}`);
+    openProduct(p);
+    setCurrentView('store');
+  };
 
   if (inAdmin) {
     return (
       <>
-        <InventoryDashboard
-          onClose={() => setCurrentView('store')}
-          onSelectProduct={(p) => {
-            openProduct(p);
-            setCurrentView('store');
-          }}
-          onShowToast={setToast}
-        />
+        <Suspense fallback={<p className="p-10 text-xl font-semibold">Abriendo el panel…</p>}>
+          <StaffPanel onClose={() => setCurrentView('store')} onView={viewFromPanel} onToast={setToast} />
+        </Suspense>
         <Toast message={toast} onClose={clearToast} />
       </>
     );
@@ -139,12 +218,26 @@ export const App: React.FC = () => {
 
   return (
     <>
-      <Navbar onOpenMenu={() => setMenuOpen(true)} onHome={() => { reset(); scrollToY(0); }} />
+      <Navbar onOpenMenu={() => setMenuOpen(true)} onHome={() => goWorld('basquet')} />
       <main>
-        <Hero product={heroProduct} inCart={!!heroProduct && isInCart(heroProduct.id)} onOpenProduct={openProduct} onAdd={add} />
-        <BrandWall products={products} onPick={pickSearch} />
-        <TeamRafters products={products} onPick={pickSearch} />
+        {world === 'basquet' && (
+          <>
+            <Hero product={heroProduct} inCart={!!heroProduct && isInCart(heroProduct.id)} covered={covered} onOpenProduct={openProduct} onAdd={add} />
+            <BrandWall products={here} title="Las marcas que se usan en la cancha." onPick={pickSearch} />
+            <TeamRafters products={here} onPick={pickSearch} />
+          </>
+        )}
+        {world === 'skate' && (
+          <>
+            <SkateHero short={seen('flip')} onSeen={saw} />
+            <BrandWall products={here} title="Las marcas que se usan en la vereda." onPick={pickSearch} />
+          </>
+        )}
+        {world === 'perfumes' && !loading && <PerfumesPage products={here} from={cameFrom} isInCart={isInCart} onOpen={openProduct} onAdd={add} onWorld={goWorld} />}
         <Catalog
+          title={WORLDS.find((w) => w.id === world)!.title}
+          perfumes={world === 'perfumes'}
+          categories={categories}
           loading={loading}
           failed={failed}
           onRetry={refreshProducts}
@@ -166,22 +259,24 @@ export const App: React.FC = () => {
           onOpen={openProduct}
           onAdd={add}
         />
+        {world !== 'perfumes' && <PerfumeBridge from={world} onGo={() => goWorld('perfumes')} />}
         <Manifesto />
       </main>
       <Footer onOpenAdmin={openAdmin} />
+      <WorldSwitch world={world} onWorld={goWorld} />
+      <FilmOverlay film={film} onReveal={() => setCovered(false)} onDone={filmDone} />
 
-      <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} counts={counts} onCategory={pickCategory} onGo={go} />
-      <ProductModal product={selectedProduct} onClose={() => openProduct(null)} onAdd={add} onShowToast={setToast} />
+      <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} counts={counts} world={world} onWorld={goWorld} onCategory={pickCategory} onGo={go} />
+      <ProductModal product={selectedProduct} onClose={() => openProduct(null)} onAdd={add} onPerfumes={() => goWorld('perfumes')} onShowToast={setToast} />
       <CartDrawer onOpenCheckout={() => setCheckoutOpen(true)} onSelectProduct={openProduct} onBrowse={() => go('catalogo')} />
       <CheckoutModal isOpen={checkoutOpen} onClose={() => setCheckoutOpen(false)} onShowToast={setToast} />
-      <AdminLoginModal
-        isOpen={adminLoginOpen}
+      <StaffLogin
+        open={adminLoginOpen}
         onClose={() => setAdminLoginOpen(false)}
         onSuccess={() => {
           setAdminLoginOpen(false);
           setCurrentView('admin');
         }}
-        onShowToast={setToast}
       />
       <Toast message={toast} onClose={clearToast} />
     </>

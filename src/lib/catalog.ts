@@ -9,6 +9,7 @@ export const CATEGORIES: { id: ProductCategory | 'TODAS'; label: string }[] = [
   { id: 'REMERAS', label: 'Remeras' },
   { id: 'VICERAS', label: 'Gorras' },
   { id: 'ZAPATILLAS', label: 'Zapatillas' },
+  { id: 'PERFUMES', label: 'Perfumes' },
 ];
 
 export const BRANDS = ['Nike', 'Jordan', 'Adidas', 'Champion', 'Starter', 'Mitchell & Ness'];
@@ -37,4 +38,4 @@ export function matchesSearch(p: Product, query: string): boolean {
 export const inStock = (products: Product[], query: string) =>
   products.filter((p) => p.status === 'disponible' && matchesSearch(p, query));
 
-export const pieces = (n: number) => (n === 1 ? '1 prenda' : `${n} prendas`);
+export const pieces = (n: number, one = 'prenda') => `${n} ${one}${n === 1 ? '' : 's'}`;

@@ -47,17 +47,18 @@ La paleta y estilo se extrajeron directamente de los archivos oficiales de marca
   - Opciones de envío: Retiro sin cargo en Olavarría, Correo Argentino o Andreani.
   - Al completar la orden, se activa la lluvia de confetti callejero y la prenda se marca automáticamente como reservada.
 
-### 3. Panel de Administración & Gestión de Inventario (Staff)
-- **Acceso con cuenta propia**: cada persona del equipo entra con su email y su clave. No hay claves en el código.
-- **Dashboard de Métricas**:
-  - Total de prendas, prendas disponibles, reservadas con seña, vendidas (Sold Out) y valorización total del stock activo.
-- **Acciones Rápidas con 1 Click**:
-  - Cambiar estado instantáneamente (`Disponible` / `Reservado` / `Vendido`).
-  - Editar precio, medidas en cm, talle, descripción y fotos.
-  - Subir múltiples fotos locales desde la PC o ingresar URLs.
-- **Backup & Respaldo JSON**:
-  - Exportación con un click de todo el catálogo en JSON.
-  - Importar reemplaza el inventario de todos los dispositivos por el del archivo.
+### 3. Secciones y personaje
+- **Básquet** (entrada), **Skate** (`/#skate`) y **Perfumes** (`/#perfumes`). Cada producto va a su sección solo; también se puede elegir a mano en el panel.
+- Las animaciones (volcada, flip y los pases a perfumes) son escenas 3D propias, en `src/three/anime/`. Se ven completas la primera vez de cada visita y después en versión corta. Se pueden saltar, y no se reproducen si el dispositivo pide menos movimiento.
+- Un producto **sin precio** se muestra como "Consultá el precio" y se pide por WhatsApp; no entra al carrito.
+
+### 4. Panel del equipo
+- **Acceso con cuenta propia**: cada persona entra con su email y su clave. No hay claves en el código.
+- **Stock**: buscar, filtrar, cambiar precio y estado desde la lista, cargar y editar productos con fotos.
+- **Pedidos**: estado del pago, etiqueta de envío para imprimir y contacto por WhatsApp.
+- **Promos**: crear, editar, prender y apagar.
+- **Redes**: reels verticales de los perfumes y videos de las prendas en 3D, listos para Instagram.
+- **Respaldo**: bajar y cargar una copia. Cargar una copia reemplaza los datos en todos los dispositivos.
 
 ---
 

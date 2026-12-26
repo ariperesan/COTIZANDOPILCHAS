@@ -199,6 +199,78 @@ function buildGeometry(
   return g;
 }
 
+export interface FabricUniforms {
+  uTime: { value: number };
+  uWind: { value: number };
+  /** 1 = puesta y metida en el short, 0 = colgada. */
+  uWorn: { value: number };
+}
+
+/** Las cuatro caras de la prenda. La usan el visor y el jugador, que lleva puesta la misma. */
+export async function buildGarment(base: string, maxAniso: number, uniforms: FabricUniforms) {
+  const [fi, bi, ii, fn, bn] = await Promise.all(
+    ['frente', 'espalda', 'interior', 'frente_n', 'espalda_n'].map((n) => loadImage(`${base}/${n}.webp`))
+  );
+  const group = new THREE.Group();
+  const disposables: { dispose(): void }[] = [];
+  const tex = (img: HTMLImageElement, color: boolean) => {
+    const t = new THREE.Texture(img);
+    if (color) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = Math.min(8, maxAniso);
+    t.needsUpdate = true;
+    disposables.push(t);
+    return t;
+  };
+  const fabric = (p: THREE.MeshStandardMaterialParameters) => {
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, alphaTest: 0.5, ...p });
+    m.alphaToCoverage = true;
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, uniforms);
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uWind;\nuniform float uWorn;')
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          float fall = smoothstep(0.9, -1.0, position.y);
+          transformed.z += (sin(position.x * 3.2 + uTime * 1.3) + sin(position.y * 2.6 - uTime * 1.7)) * uWind * fall;
+          transformed.x += sin(position.y * 2.1 - uTime * 1.1) * uWind * fall;
+          float tuck = smoothstep(0.15, -0.6, position.y) * uWorn;
+          transformed.xz *= vec2(1.0 - 0.3 * tuck, 1.0 - 0.14 * tuck);`
+        );
+    };
+    disposables.push(m);
+    return m;
+  };
+
+  const full = readAlpha(ii);
+  const cutFront = readAlpha(fi);
+  const depth = buildDepth(full);
+  const aspect = fi.width / fi.height;
+  const gf = buildGeometry(cutFront, depth, aspect, 1);
+  const gb = buildGeometry(full, depth, aspect, -1);
+  // La cara interna de la espalda usa la foto del frente, donde se ve la etiqueta.
+  const gi = gb.clone();
+  const uv = gi.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
+  disposables.push(gf, gb, gi);
+
+  const front = tex(fi, true);
+  const outer = (map: THREE.Texture, normalMap: THREE.Texture) =>
+    fabric({ map, normalMap, normalScale: new THREE.Vector2(1, 1), side: THREE.FrontSide });
+  const lining = (map: THREE.Texture) => fabric({ map, color: '#c9ccd6', side: THREE.BackSide });
+  const add = (g: THREE.BufferGeometry, m: THREE.Material) => {
+    const mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  };
+  add(gf, outer(front, tex(fn, false)));
+  add(gf, lining(front));
+  add(gb, outer(tex(bi, true), tex(bn, false)));
+  add(gi, lining(tex(ii, true)));
+  return { group, dispose: () => disposables.forEach((d) => d.dispose()) };
+}
+
 export interface StageOptions {
   reducedMotion?: boolean;
   onReady?: () => void;
@@ -216,7 +288,7 @@ export class GarmentStage {
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
   private group = new THREE.Group();
-  private uniforms = { uTime: { value: 0 }, uWind: { value: 0.012 } };
+  private uniforms: FabricUniforms = { uTime: { value: 0 }, uWind: { value: 0.012 }, uWorn: { value: 0 } };
   private current: GarmentPose = { rotY: 0, rotX: 0, x: 0, y: 0, scale: 1 };
   private dragCurrent = 0;
   private velocity = 0;
@@ -291,68 +363,10 @@ export class GarmentStage {
   }
 
   private async load(base: string) {
-    const [fi, bi, ii, fn, bn] = await Promise.all(
-      ['frente', 'espalda', 'interior', 'frente_n', 'espalda_n'].map((n) => loadImage(`${base}/${n}.webp`))
-    );
-    if (this.disposed) return;
-    const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
-    const tex = (img: HTMLImageElement, color: boolean) => {
-      const t = new THREE.Texture(img);
-      if (color) t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = Math.min(8, maxAniso);
-      t.needsUpdate = true;
-      this.disposables.push(t);
-      return t;
-    };
-    const full = readAlpha(ii);
-    const cutFront = readAlpha(fi);
-    const depth = buildDepth(full);
-    const aspect = fi.width / fi.height;
-    const gf = buildGeometry(cutFront, depth, aspect, 1);
-    const gb = buildGeometry(full, depth, aspect, -1);
-    // La cara interna de la espalda usa la foto del frente, donde se ve la etiqueta.
-    const gi = gb.clone();
-    const uv = gi.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
-    this.disposables.push(gf, gb, gi);
-
-    const front = tex(fi, true);
-    const back = tex(bi, true);
-    const inner = tex(ii, true);
-    const outer = (map: THREE.Texture, normalMap: THREE.Texture) =>
-      this.fabric({ map, normalMap, normalScale: new THREE.Vector2(1, 1), side: THREE.FrontSide });
-    const lining = (map: THREE.Texture) => this.fabric({ map, color: '#c9ccd6', side: THREE.BackSide });
-
-    const add = (g: THREE.BufferGeometry, m: THREE.Material) => {
-      const mesh = new THREE.Mesh(g, m);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      this.group.add(mesh);
-    };
-    add(gf, outer(front, tex(fn, false)));
-    add(gf, lining(front));
-    add(gb, outer(back, tex(bn, false)));
-    add(gi, lining(inner));
-  }
-
-  private fabric(p: THREE.MeshStandardMaterialParameters) {
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, alphaTest: 0.5, ...p });
-    m.alphaToCoverage = true;
-    m.onBeforeCompile = (s) => {
-      s.uniforms.uTime = this.uniforms.uTime;
-      s.uniforms.uWind = this.uniforms.uWind;
-      s.vertexShader = s.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uWind;')
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-          float fall = smoothstep(0.9, -1.0, position.y);
-          transformed.z += (sin(position.x * 3.2 + uTime * 1.3) + sin(position.y * 2.6 - uTime * 1.7)) * uWind * fall;
-          transformed.x += sin(position.y * 2.1 - uTime * 1.1) * uWind * fall;`
-        );
-    };
-    this.disposables.push(m);
-    return m;
+    const g = await buildGarment(base, this.renderer.capabilities.getMaxAnisotropy(), this.uniforms);
+    if (this.disposed) return g.dispose();
+    this.group.add(g.group);
+    this.disposables.push(g);
   }
 
   addVelocity(v: number) {

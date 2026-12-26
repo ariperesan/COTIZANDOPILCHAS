@@ -5,7 +5,11 @@ export type ProductCategory =
   | 'MUSCULOSAS'
   | 'REMERAS'
   | 'VICERAS'
-  | 'ZAPATILLAS';
+  | 'ZAPATILLAS'
+  | 'PERFUMES';
+
+/** Sección de la tienda donde se muestra. */
+export type World = 'basquet' | 'skate' | 'perfumes';
 
 export type ProductStatus = 'disponible' | 'reservado' | 'vendido';
 
@@ -30,13 +34,14 @@ export interface Product {
   sku: string;
   title: string;
   category: ProductCategory;
+  section?: World;
   subcategory?: string;
   brand: string;
   size: string;             // S, M, L, XL, XXL, 42 AR, etc.
-  priceArs: number;
+  priceArs: number;         // 0 = precio a consultar
   originalPriceArs?: number; // Para mostrar tachado o promo
   status: ProductStatus;
-  condition: ProductCondition;
+  condition?: ProductCondition;
   measurements: ProductMeasurements;
   description: string;
   highlights: string[];     // Ej: ['100% Bordado', 'Pieza Única 1 of 1', 'Sin Estampas']

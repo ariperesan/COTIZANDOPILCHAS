@@ -6,6 +6,9 @@ export function formatPriceArs(price: number): string {
   }).format(price);
 }
 
+/** Sin precio cargado se invita a preguntar, nunca se muestra $ 0. */
+export const priceLabel = (p: { priceArs: number }) => (p.priceArs > 0 ? formatPriceArs(p.priceArs) : 'Consultá el precio');
+
 export function formatDateEs(isoDate: string): string {
   try {
     const date = new Date(isoDate);
@@ -16,28 +19,5 @@ export function formatDateEs(isoDate: string): string {
     }).format(date);
   } catch {
     return isoDate;
-  }
-}
-
-export function getStatusBadgeConfig(status: 'disponible' | 'reservado' | 'vendido') {
-  switch (status) {
-    case 'disponible':
-      return {
-        label: 'DISPONIBLE',
-        bg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50',
-        dot: 'bg-emerald-400',
-      };
-    case 'reservado':
-      return {
-        label: 'RESERVADO 24H',
-        bg: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
-        dot: 'bg-amber-400 animate-pulse',
-      };
-    case 'vendido':
-      return {
-        label: 'SOLD OUT / VENDIDO',
-        bg: 'bg-rose-500/20 text-rose-300 border-rose-500/50',
-        dot: 'bg-rose-400',
-      };
   }
 }

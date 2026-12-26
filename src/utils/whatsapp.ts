@@ -6,6 +6,12 @@ export const OFFICIAL_WHATSAPP_PHONE = '5492284220135';
 export const OFFICIAL_INSTAGRAM = '@cotizando.pilchas';
 
 export function generateSingleProductWhatsAppUrl(product: Product, type: 'compra' | 'reserva' = 'compra'): string {
+  const isPerfume = product.category === 'PERFUMES';
+  if (isPerfume || product.priceArs <= 0) {
+    const ask = product.priceArs > 0 ? `Lo vi a ${formatPriceArs(product.priceArs)}. ¿Está disponible?` : '¿Qué precio tiene y cómo coordinamos?';
+    return `https://wa.me/${OFFICIAL_WHATSAPP_PHONE}?text=${encodeURIComponent(`¡Hola Cotizando Pilchas! Me interesa ${isPerfume ? 'el perfume ' : ''}${product.title} (${product.sku}). ${ask}`)}`;
+  }
+
   const actionText = type === 'reserva' ? '¡Hola Cotizando Pilchas! 🔥 Quiero consultar para RESERVAR esta prenda única:' : '¡Hola Cotizando Pilchas! 🔥 Quiero COMPRAR esta prenda única:';
 
   const message = `${actionText}
@@ -15,8 +21,7 @@ export function generateSingleProductWhatsAppUrl(product: Product, type: 'compra
 • Categoría: ${product.category}
 • Talle: ${product.size}
 • Marca: ${product.brand}
-• Condición: ${product.condition}
-• Precio: ${formatPriceArs(product.priceArs)}
+${product.condition ? `• Condición: ${product.condition}\n` : ''}• Precio: ${formatPriceArs(product.priceArs)}
 
 ${product.measurements.chestWidthCm ? `📐 Medidas: ${product.measurements.chestWidthCm}cm sisa x ${product.measurements.totalLengthCm}cm largo\n` : ''}¿Sigue disponible para coordinar el pago y envío/retiro? ¡Muchas gracias!`;
 

@@ -234,5 +234,43 @@ export const INITIAL_PRODUCTS: Product[] = [
     featured: true,
     createdAt: '2026-03-07T18:00:00.000Z',
     updatedAt: '2026-03-10T18:00:00.000Z'
+  },
+  {
+    id: 'cp-008',
+    sku: 'CP-PERF-008',
+    title: 'Invictus 200 ml',
+    category: 'PERFUMES',
+    section: 'perfumes',
+    subcategory: 'Diseñador',
+    brand: 'Paco Rabanne',
+    size: '200 ml',
+    priceArs: 0,
+    status: 'disponible',
+    measurements: {},
+    description: 'Fresco y amaderado: pomelo, notas marinas y laurel. El frasco con forma de copa, para después del partido.',
+    highlights: ['Frasco de 200 ml'],
+    images: ['/assets/products/perfumes/invictus.webp'],
+    featured: true,
+    createdAt: '2026-12-26T12:00:00.000Z',
+    updatedAt: '2026-12-26T12:00:00.000Z'
+  },
+  {
+    id: 'cp-009',
+    sku: 'CP-PERF-009',
+    title: 'Dior Sauvage 100 ml',
+    category: 'PERFUMES',
+    section: 'perfumes',
+    subcategory: 'Diseñador',
+    brand: 'Dior',
+    size: '100 ml',
+    priceArs: 0,
+    status: 'disponible',
+    measurements: {},
+    description: 'Bergamota, pimienta y un fondo amaderado que queda. Para salir a la calle sin pensarlo demasiado.',
+    highlights: ['Frasco de 100 ml'],
+    images: ['/assets/products/perfumes/sauvage.webp'],
+    featured: true,
+    createdAt: '2026-12-26T12:01:00.000Z',
+    updatedAt: '2026-12-26T12:01:00.000Z'
   }
 ];

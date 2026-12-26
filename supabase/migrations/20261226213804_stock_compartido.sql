@@ -110,6 +110,10 @@ begin
   if libres <> n then
     raise exception 'prenda_no_disponible';
   end if;
+  -- Precio 0 es "a consultar": eso se vende por WhatsApp.
+  if exists (select 1 from public.products where id = any (ids) and (data ->> 'priceArs')::numeric <= 0) then
+    raise exception 'pedido_invalido';
+  end if;
   if total is distinct from p_total then
     raise exception 'precio_cambiado';
   end if;

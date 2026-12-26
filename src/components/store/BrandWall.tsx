@@ -20,10 +20,10 @@ const Row: React.FC<{ brand: string; items: Product[]; index: number; onPick: (q
   );
 };
 
-export const BrandWall: React.FC<{ products: Product[]; onPick: (q: string) => void }> = ({ products, onPick }) => (
+export const BrandWall: React.FC<{ products: Product[]; title: string; onPick: (q: string) => void }> = ({ products, title, onPick }) => (
   <section id="marcas" className="on-mango relative z-10 overflow-hidden bg-mango py-20 text-night md:py-28">
     <h2 className="mb-10 max-w-[24ch] px-5 text-3xl font-extrabold leading-tight md:mb-14 md:px-10 md:text-5xl">
-      Las marcas que se usan en la cancha y en la vereda.
+      {title}
     </h2>
     <ul>
       {BRANDS.map((b, i) => (

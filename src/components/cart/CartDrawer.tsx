@@ -37,7 +37,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onOpenCheckout, onSelect
                 </button>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="font-bold leading-snug">{product.title}</p>
-                  <p className="mt-1">Talle {product.size}</p>
+                  <p className="mt-1">{product.category === 'PERFUMES' ? product.size : `Talle ${product.size}`}</p>
                   <div className="mt-auto flex items-end justify-between">
                     <span className="shout text-3xl text-court">{formatPriceArs(product.priceArs)}</span>
                     <button type="button" onClick={() => removeFromCart(product.id)} aria-label={`Quitar ${product.title}`} className="py-1 font-semibold underline underline-offset-4 hover:text-flame">Quitar</button>

@@ -40,7 +40,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Lo que otra persona ya reservó, o se sacó de la tienda, sale solo del carrito.
   useEffect(() => {
     if (loading || products.length === 0) return;
-    const free = new Set(products.filter((p) => p.status === 'disponible').map((p) => p.id));
+    const free = new Set(products.filter((p) => p.status === 'disponible' && p.priceArs > 0).map((p) => p.id));
     setCart((prev) => (prev.every((i) => free.has(i.product.id)) ? prev : prev.filter((i) => free.has(i.product.id))));
   }, [products, loading]);
 
@@ -54,17 +54,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addToCart = (product: Product): { success: boolean; message: string } => {
     if (product.status === 'vendido') {
-      return { success: false, message: 'Esta prenda ya fue vendida (SOLD OUT).' };
+      return { success: false, message: 'Esto ya se vendió.' };
     }
     if (product.status === 'reservado') {
-      return { success: false, message: 'Esta prenda se encuentra reservada temporalmente.' };
+      return { success: false, message: 'Esto está reservado por ahora.' };
+    }
+
+    if (product.priceArs <= 0) {
+      return { success: false, message: 'Este producto todavía no tiene precio. Consultalo por WhatsApp.' };
     }
 
     const alreadyInCart = cart.some((item) => item.product.id === product.id);
     if (alreadyInCart) {
       return {
         success: false,
-        message: '¡Esta prenda ya está en tu carrito! Al ser una pieza única 1 de 1, solo existe un ejemplar.',
+        message: 'Ya está en tu carrito. Hay una sola unidad.',
       };
     }
 

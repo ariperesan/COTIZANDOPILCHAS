@@ -1,20 +1,13 @@
 import React, { useState } from 'react';
 import type { GarmentStage } from './garment';
 import { Product } from '../types/product';
+import { NoVideo, download, renderVideo } from './video';
 
 const FORMATS = [
   { id: 'historia', label: 'Historia o reel (9:16)', w: 1080, h: 1920 },
   { id: 'feed', label: 'Publicación (4:5)', w: 1080, h: 1350 },
 ];
 const SECONDS = 8;
-
-function download(blob: Blob, name: string) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-}
 
 /** Herramienta del equipo: baja fotos y videos de la prenda en 3D listos para Instagram. */
 export const ContentStudio: React.FC<{ stage: GarmentStage; product: Product; onShowToast: (m: string) => void }> = ({ stage, product, onShowToast }) => {
@@ -70,40 +63,19 @@ export const ContentStudio: React.FC<{ stage: GarmentStage; product: Product; on
   };
 
   const video = async () => {
-    const type = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(
-      (t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)
-    );
-    if (!type) {
-      onShowToast('Este navegador no graba video. Usá Chrome en la computadora.');
-      return;
-    }
-    setBusy('Grabando 8 segundos. Dejá esta pestaña abierta…');
+    setBusy('Armando el video…');
     try {
       const s = await prepare();
-      s.draw(0);
-      const rec = new MediaRecorder(s.canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 14_000_000 });
-      const chunks: Blob[] = [];
-      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      const done = new Promise<void>((r) => (rec.onstop = () => r()));
-      rec.start();
-      const start = performance.now();
-      await new Promise<void>((r) => {
-        const step = () => {
-          const t = (performance.now() - start) / 1000;
-          s.draw(Math.min(t, SECONDS));
-          if (t < SECONDS) requestAnimationFrame(step);
-          else r();
-        };
-        requestAnimationFrame(step);
-      });
-      rec.stop();
-      await done;
-      s.end();
-      download(new Blob(chunks, { type }), name(type.includes('mp4') ? 'mp4' : 'webm'));
-      onShowToast('Video descargado');
+      try {
+        const v = await renderVideo(s.canvas, SECONDS, s.draw, (k) => setBusy(`Armando el video: ${Math.round(k * 100)} %`));
+        download(v.blob, name(v.ext));
+        onShowToast('Video descargado');
+      } finally {
+        s.end();
+      }
     } catch (e) {
       console.error(e);
-      onShowToast('No se pudo grabar el video. Probá de nuevo.');
+      onShowToast(e instanceof NoVideo ? e.message : 'No se pudo armar el video. Probá de nuevo.');
     }
     setBusy(null);
   };
@@ -123,7 +95,7 @@ export const ContentStudio: React.FC<{ stage: GarmentStage; product: Product; on
       <div className="mt-3 flex flex-wrap items-center gap-5" aria-live="polite">
         {busy ? <p className="font-bold">{busy}</p> : (
           <>
-            <button type="button" className="btn btn-blue" onClick={video}>Grabar video</button>
+            <button type="button" className="btn btn-blue" onClick={video}>Bajar video</button>
             <button type="button" className="btn btn-line" onClick={photo}>Bajar foto</button>
           </>
         )}

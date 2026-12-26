@@ -146,7 +146,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         <form onSubmit={handleSubmit} className="flex flex-col gap-10 px-6 py-8 md:px-10">
           <ul className="border-b-[3px] border-night pb-4 text-lg">
             {cart.map(({ product }) => (
-              <li key={product.id} className="flex justify-between gap-6 py-1"><span>{product.title}, talle {product.size}</span><span className="font-bold">{formatPriceArs(product.priceArs)}</span></li>
+              <li key={product.id} className="flex justify-between gap-6 py-1"><span>{product.title}{product.category === 'PERFUMES' ? '' : `, talle ${product.size}`}</span><span className="font-bold">{formatPriceArs(product.priceArs)}</span></li>
             ))}
             <li className="mt-3 flex items-baseline justify-between"><span className="font-bold">Total</span><span className="shout text-5xl text-court">{formatPriceArs(cartTotal)}</span></li>
           </ul>

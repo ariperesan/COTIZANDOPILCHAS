@@ -19,6 +19,7 @@ interface InventoryContextType {
   refreshProducts: () => Promise<void>;
   saveBanner: (banner: BannerSlide) => Promise<void>;
   deleteBanner: (id: string) => Promise<void>;
+  updateOrderStatus: (id: string, status: OrderRecord['status']) => Promise<void>;
   deleteOrder: (id: string) => Promise<void>;
   exportCatalog: () => Promise<string>;
   importCatalog: (jsonStr: string) => Promise<number>;
@@ -100,6 +101,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         refreshProducts,
         saveBanner: (b) => then(store.saveBanner(b), refreshBanners),
         deleteBanner: (id) => then(store.deleteBanner(id), refreshBanners),
+        updateOrderStatus: (id, status) => then(store.updateOrderStatus(id, status), refreshOrders),
         deleteOrder: (id) => then(store.deleteOrder(id), refreshOrders),
         exportCatalog: store.exportCatalogAsJson,
         importCatalog,

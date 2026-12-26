@@ -117,6 +117,10 @@ export async function updateProductStatus(id: string, status: ProductStatus): Pr
   changed(await client().from('products').update({ status, updated_at: new Date().toISOString() }).eq('id', id).select('id'));
 }
 
+export async function updateOrderStatus(id: string, status: OrderRecord['status']): Promise<void> {
+  changed(await client().from('orders').update({ status }).eq('id', id).select('id'));
+}
+
 async function remove(table: 'products' | 'banners' | 'orders', id: string): Promise<void> {
   changed(await client().from(table).delete().eq('id', id).select('id'));
 }
@@ -125,7 +129,8 @@ export const deleteBanner = (id: string) => remove('banners', id);
 export const deleteOrder = (id: string) => remove('orders', id);
 
 export async function saveBanner(b: BannerSlide): Promise<void> {
-  changed(await client().from('banners').upsert(bannerRow(b)).select('id'));
+  const imageUrl = b.imageUrl?.startsWith('data:') ? await uploadPhoto(b.imageUrl) : b.imageUrl;
+  changed(await client().from('banners').upsert(bannerRow({ ...b, imageUrl })).select('id'));
 }
 
 /* ---------- Respaldo ---------- */

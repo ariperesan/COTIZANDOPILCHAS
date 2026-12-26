@@ -4,7 +4,7 @@ import { MessageCircle } from 'lucide-react';
 import { OFFICIAL_INSTAGRAM, OFFICIAL_WHATSAPP_PHONE } from '../../utils/whatsapp';
 
 export const Footer: React.FC<{ onOpenAdmin: () => void }> = ({ onOpenAdmin }) => (
-  <footer className="bg-night px-5 pb-8 pt-20 text-white md:px-10 md:pt-28">
+  <footer className="bg-night px-5 pb-24 pt-20 text-white md:px-10 md:pt-28">
     <div className="mx-auto grid max-w-[1500px] gap-14 md:grid-cols-[1fr_auto] md:items-end">
       <img src="/assets/cutouts/logotipo.webp" alt="Cotizando Pilchas" loading="lazy" className="w-full max-w-[640px]" />
       <div className="flex flex-col gap-4 text-xl font-bold md:items-end">

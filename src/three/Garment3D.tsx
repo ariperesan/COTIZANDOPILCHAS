@@ -7,11 +7,12 @@ interface Garment3DProps {
   alt: string;
   className?: string;
   spin?: number;
+  paused?: boolean;
   onStage?: (stage: GarmentStage | null) => void;
 }
 
 /** Visor de la prenda. Three.js se descarga aparte y, si no hay WebGL, queda la foto recortada. */
-export const Garment3D: React.FC<Garment3DProps> = ({ base, alt, className = '', spin = 0, onStage }) => {
+export const Garment3D: React.FC<Garment3DProps> = ({ base, alt, className = '', spin = 0, paused = false, onStage }) => {
   const host = useRef<HTMLDivElement>(null);
   const stageRef = useRef<GarmentStage | null>(null);
   const cb = useRef(onStage);
@@ -41,6 +42,10 @@ export const Garment3D: React.FC<Garment3DProps> = ({ base, alt, className = '',
       stageRef.current = null;
     };
   }, [base, spin]);
+
+  useEffect(() => {
+    if (ready) stageRef.current?.pause(paused);
+  }, [ready, paused]);
 
   const last = useRef<{ x: number; t: number } | null>(null);
   const move = (e: React.PointerEvent) => {

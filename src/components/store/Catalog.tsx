@@ -9,6 +9,10 @@ import { ProductCard } from './ProductCard';
 export type SortBy = 'featured' | 'price_asc' | 'price_desc' | 'newest';
 
 interface CatalogProps {
+  title: string;
+  perfumes: boolean;
+  /** Categorías con algo cargado en esta sección. */
+  categories: typeof CATEGORIES;
   loading: boolean;
   failed: boolean;
   onRetry: () => void;
@@ -33,14 +37,14 @@ interface CatalogProps {
 
 export const Catalog: React.FC<CatalogProps> = (c) => {
   const filtered = c.category !== 'TODAS' || c.size !== 'TODOS' || c.query.trim() !== '';
-  const wanted = c.query.trim() || CATEGORIES.find((x) => x.id === c.category)!.label.toLowerCase();
-  const ask = `https://wa.me/${OFFICIAL_WHATSAPP_PHONE}?text=${encodeURIComponent(`¡Hola Cotizando Pilchas! Estoy buscando ${wanted}${c.size !== 'TODOS' ? `, talle ${c.size}` : ''}. ¿Me avisan si entra algo?`)}`;
+  const wanted = c.query.trim() || (c.category === 'TODAS' ? (c.perfumes ? 'perfumes' : 'pilchas de esta sección') : CATEGORIES.find((x) => x.id === c.category)!.label.toLowerCase());
+  const ask = `https://wa.me/${OFFICIAL_WHATSAPP_PHONE}?text=${encodeURIComponent(`¡Hola Cotizando Pilchas! Estoy buscando ${wanted}${c.size !== 'TODOS' ? `, ${c.perfumes ? 'tamaño' : 'talle'} ${c.size}` : ''}. ¿Me avisan si entra algo?`)}`;
   const select = 'min-h-[2.75rem] cursor-pointer border-2 border-night/25 bg-transparent px-3 text-base font-semibold hover:border-night';
 
   return (
     <section id="catalogo" className="on-light relative z-10 bg-cream-light pb-24 pt-24 text-night md:pb-36 md:pt-32">
       <div className="mx-auto max-w-[1500px] px-5 md:px-10">
-        <h2 className="shout text-[clamp(4.2rem,13vw,12.5rem)] text-court">Las pilchas</h2>
+        <h2 className="shout text-[clamp(4.2rem,13vw,12.5rem)] text-court">{c.title}</h2>
 
         {c.banners.length > 0 && (
           <ul className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:px-0">
@@ -68,10 +72,11 @@ export const Catalog: React.FC<CatalogProps> = (c) => {
       </div>
 
       <div id="catalogo-lista" className="mt-8" />
+      {c.categories.length > 2 && (
       <div className="sticky top-0 z-20 bg-cream-light pt-[4.5rem]">
         <div className="mx-auto max-w-[1500px] border-b-[3px] border-night px-5 md:px-10">
           <div className="no-bar flex gap-6 overflow-x-auto md:gap-9" role="group" aria-label="Categorías">
-            {CATEGORIES.map((cat) => (
+            {c.categories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
@@ -85,16 +90,17 @@ export const Catalog: React.FC<CatalogProps> = (c) => {
           </div>
         </div>
       </div>
+      )}
 
       <div className="mx-auto max-w-[1500px] px-5 md:px-10">
         <div className="flex flex-wrap items-center gap-3 py-6">
           <label className="relative w-full sm:w-64">
-            <span className="sr-only">Buscar prenda</span>
+            <span className="sr-only">Buscar</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
-            <input type="search" value={c.query} onChange={(e) => c.setQuery(e.target.value)} placeholder="Marca, equipo o prenda" className="field !pl-9 [&::-webkit-search-cancel-button]:hidden" />
+            <input type="search" value={c.query} onChange={(e) => c.setQuery(e.target.value)} placeholder={c.perfumes ? 'Marca o perfume' : 'Marca, equipo o prenda'} className="field !pl-9 [&::-webkit-search-cancel-button]:hidden" />
           </label>
-          <select aria-label="Talle" value={c.size} onChange={(e) => c.setSize(e.target.value)} className={select}>
-            <option value="TODOS">Todos los talles</option>
+          <select aria-label={c.perfumes ? 'Tamaño' : 'Talle'} value={c.size} onChange={(e) => c.setSize(e.target.value)} className={select}>
+            <option value="TODOS">{c.perfumes ? 'Todos los tamaños' : 'Todos los talles'}</option>
             {c.sizes.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <select aria-label="Ordenar" value={c.sortBy} onChange={(e) => c.setSortBy(e.target.value as SortBy)} className={select}>
@@ -105,7 +111,7 @@ export const Catalog: React.FC<CatalogProps> = (c) => {
           </select>
           <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 font-semibold">
             <input type="checkbox" checked={!c.onlyAvailable} onChange={(e) => c.setOnlyAvailable(!e.target.checked)} className="h-5 w-5 accent-court" />
-            Mostrar vendidas
+            Mostrar {c.perfumes ? 'vendidos' : 'vendidas'}
           </label>
           <p className="ml-auto flex items-center gap-4 font-semibold" aria-live="polite">
             {filtered && (
@@ -113,7 +119,7 @@ export const Catalog: React.FC<CatalogProps> = (c) => {
                 <X className="h-4 w-4" /> Quitar filtros
               </button>
             )}
-            {!c.loading && pieces(c.items.length)}
+            {!c.loading && pieces(c.items.length, c.perfumes ? 'perfume' : 'prenda')}
           </p>
         </div>
 
@@ -128,9 +134,9 @@ export const Catalog: React.FC<CatalogProps> = (c) => {
         ) : c.items.length === 0 ? (
           <div className="flex min-h-[46svh] flex-col items-start justify-center gap-5 py-14">
             <p className="shout text-[clamp(3rem,7vw,6.5rem)] text-court">Hoy no hay {wanted}</p>
-            <p className="max-w-[46ch] text-xl">Escribinos qué buscás y tu talle. Cuando entre algo así, te avisamos por WhatsApp.</p>
+            <p className="max-w-[46ch] text-xl">Escribinos qué buscás{c.perfumes ? '' : ' y tu talle'}. Cuando entre algo así, te avisamos por WhatsApp.</p>
             <div className="flex flex-wrap gap-5">
-              <a href={ask} target="_blank" rel="noopener noreferrer" className="btn btn-blue"><MessageCircle className="h-5 w-5" /> Pedirla por WhatsApp</a>
+              <a href={ask} target="_blank" rel="noopener noreferrer" className="btn btn-blue"><MessageCircle className="h-5 w-5" /> Pedir por WhatsApp</a>
               <button type="button" onClick={c.onReset} className="btn btn-line">Ver todo</button>
             </div>
           </div>
