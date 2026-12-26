@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { lockScroll } from '../lib/scroll';
-import { isWide, poseAt } from '../lib/heroPose';
-import type { FilmName } from './anime/films';
+import type { FilmName } from './film';
 
 export const HERO_MODEL = '/assets/3d/jordan-unc';
 
@@ -34,14 +33,12 @@ const Screen: React.FC<Omit<FilmOverlayProps, 'film'> & { film: Playing }> = ({ 
     const done = () => alive && cbs.current.onDone();
     // Con mala conexión no se deja a nadie esperando la película.
     const late = setTimeout(done, 9000);
-    import('./anime/play')
+    import('./play')
       .then(({ playFilm }) => {
         if (!alive || !host.current) return;
         stop = playFilm(host.current, {
           name: film.name,
           short: film.short,
-          base: HERO_MODEL,
-          heroPose: () => poseAt(0, isWide()),
           onReady: () => {
             clearTimeout(late);
             setReady(true);
@@ -73,18 +70,18 @@ const Screen: React.FC<Omit<FilmOverlayProps, 'film'> & { film: Playing }> = ({ 
     };
   }, [film]);
 
-  const toPerfume = film.name.startsWith('perfume');
+  const toPerfume = film.name.startsWith('spray');
   return (
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={toPerfume ? 'Animación: el personaje se cambia y se perfuma' : 'Animación: una volcada con la musculosa puesta'}
+      aria-label={toPerfume ? 'Animación: dos toques de perfume' : 'Animación: una pelota entra al aro'}
       className="fixed inset-0 z-[70] overflow-hidden"
       exit={{ opacity: 0 }}
       transition={{ duration: toPerfume ? 0.9 : 0.3 }}
     >
       {!ready && (
-        <div className={`absolute inset-0 grid place-items-center ${toPerfume ? 'bg-night/80' : 'bg-court'}`}>
+        <div className={`absolute inset-0 grid place-items-center ${toPerfume ? 'bg-night/80' : 'bg-night'}`}>
           <img src="/assets/cutouts/logotipo.webp" alt="" className="w-56 animate-pulse" />
         </div>
       )}

@@ -84,7 +84,7 @@ export const Hero: React.FC<HeroProps> = ({ product, inCart, covered, onOpenProd
 
         <motion.div style={{ opacity: introOpacity, visibility: introVis }} className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-start gap-4 px-5 pb-20 md:flex-row md:items-end md:justify-between md:px-10 md:pb-24">
           <p className="max-w-[34ch] text-lg font-medium leading-snug md:text-xl">
-            Ropa original y vintage, elegida de a una. <span className="hidden md:inline">Esta musculosa es la que usa el jugador. </span>Desde Olavarría a todo el país.
+            Ropa original y vintage, elegida de a una. Desde Olavarría a todo el país.
           </p>
           <div className="pointer-events-auto flex flex-col items-start gap-3 md:items-end">
             <button type="button" className="btn" onClick={() => scrollToId('catalogo')}>Ver las pilchas</button>

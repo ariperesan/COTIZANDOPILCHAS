@@ -206,7 +206,7 @@ export interface FabricUniforms {
   uWorn: { value: number };
 }
 
-/** Las cuatro caras de la prenda. La usan el visor y el jugador, que lleva puesta la misma. */
+/** Las cuatro caras de la prenda. */
 export async function buildGarment(base: string, maxAniso: number, uniforms: FabricUniforms) {
   const [fi, bi, ii, fn, bn] = await Promise.all(
     ['frente', 'espalda', 'interior', 'frente_n', 'espalda_n'].map((n) => loadImage(`${base}/${n}.webp`))

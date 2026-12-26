@@ -1,10 +1,5 @@
 import * as THREE from 'three';
-import { studioBottle, studioEnv, type Bottle, type PerfumeModel } from './anime/bottles';
-
-export const BOTTLE_LOOK: Record<PerfumeModel, { bg: string; word: string; ink: string; shadow: string }> = {
-  invictus: { bg: '#c9dbe8', word: 'INVICTUS', ink: '#02207a', shadow: '#5f7f9c' },
-  sauvage: { bg: '#000c33', word: 'SAUVAGE', ink: '#1f47b8', shadow: '#00041a' },
-};
+import { BOTTLE_LOOK, studioBottle, studioEnv, type Bottle, type PerfumeModel } from './bottles';
 
 export interface BottleView {
   rotY: number;

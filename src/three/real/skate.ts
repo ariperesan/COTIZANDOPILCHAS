@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { Cue, Film } from '../anime/films';
-import { clamp01, ease, lerp, span } from '../anime/ink';
+import { disposeScene, type Cue, type Film } from '../film';
+import { clamp01, ease, lerp, span } from '../ease';
 import { SUN, cityLight, road, skyline } from './city';
 import { WHEEL_R, rnd, skateboard } from './skateboard';
 
@@ -41,7 +41,6 @@ export class RealSkate implements Film {
   private aspect = 1.6;
 
   private constructor(renderer: THREE.WebGLRenderer, dragon: HTMLImageElement) {
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
     const map = skyline();
     map.wrapS = THREE.RepeatWrapping;
@@ -187,14 +186,6 @@ export class RealSkate implements Film {
   dispose() {
     this.env.dispose();
     this.road.textures.forEach((x) => x.dispose());
-    this.scene.traverse((o) => {
-      const x = o as THREE.Mesh;
-      x.geometry?.dispose();
-      for (const m of [x.material ?? []].flat()) {
-        for (const k of Object.values(m)) if (k instanceof THREE.Texture) k.dispose();
-        m.dispose();
-      }
-    });
-    this.grit.dispose();
+    disposeScene(this.scene);
   }
 }

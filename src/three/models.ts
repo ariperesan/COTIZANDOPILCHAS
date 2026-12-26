@@ -1,4 +1,4 @@
-import type { PerfumeModel } from './anime/bottles';
+import type { PerfumeModel } from './bottles';
 
 /** Prendas con modelo 3D: SKU y carpeta generada con scripts/prenda3d. */
 const MODELS: Record<string, string> = {
@@ -9,6 +9,12 @@ const MODELS: Record<string, string> = {
 const BOTTLES: Record<string, PerfumeModel> = {
   'CP-PERF-008': 'invictus',
   'CP-PERF-009': 'sauvage',
+  'CP-PERF-010': 'fahad',
+  'CP-PERF-011': 'fearless',
+  'CP-PERF-012': 'fuego',
+  'CP-PERF-013': 'elite',
+  'CP-PERF-014': 'ruby',
+  'CP-PERF-015': 'melancholia',
 };
 
 export const bottleFor = (sku: string): PerfumeModel | undefined => BOTTLES[sku];

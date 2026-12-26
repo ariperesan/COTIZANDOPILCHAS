@@ -1,10 +1,7 @@
-import type { GarmentPose } from '../garment';
-import { createFilm, filmRenderer, type FilmName } from './films';
+import { createFilm, filmRenderer, type FilmName } from './film';
 
 export interface PlayOptions {
   name: FilmName;
-  base: string;
-  heroPose: () => GarmentPose;
   /** Arranca en la parte importante. */
   short?: boolean;
   /** Sin movimiento: muestra solo el último cuadro. */
@@ -24,9 +21,7 @@ export function playFilm(host: HTMLElement, o: PlayOptions): () => void {
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
   const mist = document.createElement('div');
   mist.style.cssText = 'position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,#fff 0%,#eef5fa 45%,#c9dbe8 100%)';
-  const sfx = document.createElement('span');
-  sfx.className = 'sfx';
-  host.append(canvas, mist, sfx);
+  host.append(canvas, mist);
 
   let dead = false;
   let film: Awaited<ReturnType<typeof createFilm>> | null = null;
@@ -44,17 +39,8 @@ export function playFilm(host: HTMLElement, o: PlayOptions): () => void {
   const draw = (t: number) => {
     const cue = film!.update(t, w * ratio, h * ratio);
     renderer.render(film!.scene, film!.camera);
-    canvas.style.filter = cue.invert ? 'invert(1) grayscale(1) contrast(1.6)' : '';
+    canvas.style.opacity = String(cue.opacity ?? 1);
     mist.style.opacity = String(cue.mist ?? 0);
-    const s = cue.sfx;
-    sfx.style.opacity = s?.k ? '1' : '0';
-    if (s?.k) {
-      if (sfx.textContent !== s.text) sfx.textContent = s.text;
-      const half = sfx.offsetWidth / 2 + 10; // en pantallas angostas la palabra no se corta
-      sfx.style.left = `${Math.min(host.clientWidth - half, Math.max(half, (s.x / 100) * host.clientWidth))}px`;
-      sfx.style.top = `${s.y}%`;
-      sfx.style.transform = `translate(-50%,-50%) rotate(${s.rot}deg) scale(${0.55 + 0.45 * s.k})`;
-    }
   };
 
   let visible = true;
@@ -94,7 +80,7 @@ export function playFilm(host: HTMLElement, o: PlayOptions): () => void {
     loop();
   });
 
-  createFilm(o.name, renderer, o.base, o.heroPose)
+  createFilm(o.name, renderer)
     .then(async (f) => {
       if (dead) return f.dispose();
       film = f;
@@ -122,6 +108,5 @@ export function playFilm(host: HTMLElement, o: PlayOptions): () => void {
     renderer.forceContextLoss();
     canvas.remove();
     mist.remove();
-    sfx.remove();
   };
 }

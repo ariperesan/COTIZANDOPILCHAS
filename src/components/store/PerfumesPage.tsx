@@ -3,7 +3,8 @@ import { useMotionValueEvent, useScroll } from 'motion/react';
 import { MessageCircle } from 'lucide-react';
 import { Bottle3D } from '../../three/Bottle3D';
 import type { BottleStage } from '../../three/bottleStage';
-import type { PerfumeModel } from '../../three/anime/bottles';
+import type { PerfumeModel } from '../../three/bottles';
+import { BOTTLE_LOOK } from '../../three/bottles';
 import { bottleFor } from '../../three/models';
 import { Product, World } from '../../types/product';
 import { priceLabel } from '../../utils/formatters';
@@ -23,6 +24,12 @@ interface PerfumesPageProps {
 const LINK: Record<PerfumeModel, { world: World; line: string; button: string }> = {
   invictus: { world: 'basquet', line: 'Para el que viene de la cancha.', button: 'Ver la ropa de básquet' },
   sauvage: { world: 'skate', line: 'Para el que viene de la calle.', button: 'Ver la ropa de skate' },
+  fahad: { world: 'basquet', line: 'Va con una musculosa clara.', button: 'Ver la ropa de básquet' },
+  fearless: { world: 'skate', line: 'Va con un buzo y la noche.', button: 'Ver la ropa de skate' },
+  fuego: { world: 'basquet', line: 'Para cuando se pone picante.', button: 'Ver la ropa de básquet' },
+  elite: { world: 'skate', line: 'Para andar de día.', button: 'Ver la ropa de skate' },
+  ruby: { world: 'basquet', line: 'Va con una camiseta roja.', button: 'Ver la ropa de básquet' },
+  melancholia: { world: 'skate', line: 'Va con todo negro.', button: 'Ver la ropa de skate' },
 };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -52,12 +59,12 @@ const Scene: React.FC<Omit<PerfumesPageProps, 'products' | 'from'> & { product: 
     s.snap();
   }, [p, place]);
 
-  const dark = kind === 'sauvage';
+  const { dark, bg } = BOTTLE_LOOK[kind];
   const Title = first ? 'h1' : 'h2';
   const link = LINK[kind];
   const buyable = product.status === 'disponible' && product.priceArs > 0;
   return (
-    <section ref={ref} aria-label={product.title} className={`relative h-[210vh] ${dark ? 'bg-night text-white' : 'on-light bg-[#c9dbe8] text-night'}`}>
+    <section ref={ref} aria-label={product.title} className={`relative h-[170vh] ${dark ? 'text-white' : 'on-light text-night'}`} style={{ backgroundColor: bg }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <Bottle3D kind={kind} word alt={`Frasco de ${product.title} en 3D. Arrastrá para girarlo.`} className="absolute inset-0" onStage={onStage} />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-4 px-5 pb-20 md:flex-row md:items-end md:justify-between md:px-10 md:pb-24">
@@ -85,20 +92,23 @@ const Scene: React.FC<Omit<PerfumesPageProps, 'products' | 'from'> & { product: 
   );
 };
 
+/** Se alternan marcas y fondos claros y oscuros. */
+const REST: PerfumeModel[] = ['fuego', 'fahad', 'melancholia', 'elite', 'fearless', 'ruby'];
+
 export const PerfumesPage: React.FC<PerfumesPageProps> = ({ products, from, ...rest }) => {
-  const order: PerfumeModel[] = from === 'skate' ? ['sauvage', 'invictus'] : ['invictus', 'sauvage'];
+  const order: PerfumeModel[] = from === 'skate' ? ['sauvage', ...REST, 'invictus'] : ['invictus', ...REST, 'sauvage'];
   const scenes = order.flatMap((kind) => products.filter((p) => bottleFor(p.sku) === kind).map((product) => ({ kind, product })));
-  const ask = `https://wa.me/${OFFICIAL_WHATSAPP_PHONE}?text=${encodeURIComponent('¡Hola Cotizando Pilchas! Busco un perfume árabe. ¿Cuáles consiguen?')}`;
+  const ask = `https://wa.me/${OFFICIAL_WHATSAPP_PHONE}?text=${encodeURIComponent('¡Hola Cotizando Pilchas! Busco un perfume que no vi en la página. ¿Lo consiguen?')}`;
   return (
     <>
       <div id="inicio">
         {scenes.length === 0 && <h1 className="shout bg-night px-5 pb-16 pt-32 text-[clamp(4rem,12vw,11rem)] text-mango md:px-10">Perfumes</h1>}
         {scenes.map(({ kind, product }, i) => <Scene key={product.id} kind={kind} product={product} first={i === 0} {...rest} />)}
       </div>
-      <section aria-label="Perfumes árabes" className="on-mango relative z-10 bg-mango px-5 py-20 text-night md:px-10 md:py-28">
-        <h2 className="shout text-[clamp(4rem,12vw,11rem)]">¿Buscás uno árabe?</h2>
+      <section aria-label="Pedir otro perfume" className="on-mango relative z-10 bg-mango px-5 py-20 text-night md:px-10 md:py-28">
+        <h2 className="shout text-[clamp(4rem,12vw,11rem)]">¿Buscás otro?</h2>
         <div className="mt-6 flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
-          <p className="max-w-[46ch] text-xl font-medium leading-snug">Todavía no los tenemos cargados acá. Decinos cuál querés y te contestamos si lo conseguimos y a cuánto.</p>
+          <p className="max-w-[46ch] text-xl font-medium leading-snug">Árabe o de diseñador: decinos cuál querés y te contestamos si lo conseguimos y a cuánto.</p>
           <a className="btn btn-blue" href={ask} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-5 w-5" /> Preguntar por WhatsApp</a>
         </div>
       </section>

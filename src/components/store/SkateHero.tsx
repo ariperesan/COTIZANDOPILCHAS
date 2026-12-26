@@ -2,28 +2,26 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { prefersReducedMotion, scrollToId } from '../../lib/scroll';
 
-/** Portada de skate. Animé: el personaje entra con un flip. Real: la cámara va pegada a la rueda. */
-export const SkateHero: React.FC<{ short: boolean; onSeen: () => void; real: boolean }> = ({ short, onSeen, real }) => {
+/** Portada de skate: la cámara va pegada a la rueda, la tabla hace un flip y queda mostrando la gráfica. */
+export const SkateHero: React.FC<{ short: boolean; onSeen: () => void }> = ({ short, onSeen }) => {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [landed, setLanded] = useState(false);
-  const first = useRef({ short, onSeen, real });
+  const first = useRef({ short, onSeen });
 
   useEffect(() => {
     let alive = true;
     let stop: (() => void) | undefined;
     const settle = () => alive && setLanded(true);
-    import('../../three/anime/play')
+    import('../../three/play')
       .then(({ playFilm }) => {
         if (!alive || !host.current) return;
         const still = prefersReducedMotion();
         stop = playFilm(host.current, {
-          name: first.current.real ? 'real-skate' : 'flip',
+          name: 'calle',
           short: first.current.short,
           still,
           hold: true,
-          base: '',
-          heroPose: () => ({ rotX: 0, rotY: 0, x: 0, y: 0, scale: 1 }),
           onReady: () => {
             setReady(true);
             first.current.onSeen();
@@ -44,8 +42,8 @@ export const SkateHero: React.FC<{ short: boolean; onSeen: () => void; real: boo
   }, []);
 
   return (
-    <section id="inicio" aria-label="Skate" className="relative h-[100svh] overflow-hidden bg-[#c9430f]">
-      {!ready && landed && <img src="/assets/anime/skate.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
+    <section id="inicio" aria-label="Skate" className="relative h-[100svh] overflow-hidden bg-night">
+      {!ready && landed && <img src="/assets/escenas/skate.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
       <div ref={host} className={`absolute inset-0 transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`} />
       <motion.div
         initial={false}

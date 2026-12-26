@@ -47,9 +47,9 @@ La paleta y estilo se extrajeron directamente de los archivos oficiales de marca
   - Opciones de envío: Retiro sin cargo en Olavarría, Correo Argentino o Andreani.
   - Al completar la orden, se activa la lluvia de confetti callejero y la prenda se marca automáticamente como reservada.
 
-### 3. Secciones y personaje
+### 3. Secciones y escenas
 - **Básquet** (entrada), **Skate** (`/#skate`) y **Perfumes** (`/#perfumes`). Cada producto va a su sección solo; también se puede elegir a mano en el panel.
-- Las animaciones (volcada, flip y los pases a perfumes) son escenas 3D propias, en `src/three/anime/`. Se ven completas la primera vez de cada visita y después en versión corta. Se pueden saltar, y no se reproducen si el dispositivo pide menos movimiento.
+- Las animaciones (pelota al aro, patineta y los dos toques de perfume) son escenas 3D realistas propias, en `src/three/real/`. Los frascos están en `src/three/bottles.ts`. Se ven completas la primera vez de cada visita y después en versión corta. Se pueden saltar, y no se reproducen si el dispositivo pide menos movimiento.
 - Un producto **sin precio** se muestra como "Consultá el precio" y se pide por WhatsApp; no entra al carrito.
 
 ### 4. Panel del equipo

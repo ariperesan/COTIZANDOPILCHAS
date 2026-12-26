@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { BottleStage } from './bottleStage';
-import type { PerfumeModel } from './anime/bottles';
+import type { PerfumeModel } from './bottles';
 import { prefersReducedMotion } from '../lib/scroll';
 
 interface Bottle3DProps {
@@ -21,8 +21,17 @@ export const Bottle3D: React.FC<Bottle3DProps> = ({ kind, alt, className = '', w
   cb.current = onStage;
   const [ready, setReady] = useState(false);
   const last = useRef<number | null>(null);
+  const [near, setNear] = useState(false);
+
+  // Hay varios frascos en la página: solo ocupan placa de video los que están cerca.
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '60% 0px' });
+    io.observe(host.current!);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
+    if (!near) return;
     let alive = true;
     let stop: (() => void) | undefined;
     import('./bottleStage')
@@ -40,9 +49,10 @@ export const Bottle3D: React.FC<Bottle3DProps> = ({ kind, alt, className = '', w
       alive = false;
       cb.current?.(null);
       stage.current = null;
+      setReady(false);
       stop?.();
     };
-  }, [kind, word, spin]);
+  }, [near, kind, word, spin]);
 
   const end = () => (last.current = null);
   return (
