@@ -9,7 +9,7 @@ export const WorldSwitch: React.FC<{ world: World; onWorld: (w: World) => void }
     <ul className="flex w-full bg-night md:w-auto">
       {WORLDS.map((w) => (
         <li key={w.id} className="flex-1">
-          <button type="button" aria-current={w.id === world ? 'page' : undefined} onClick={() => onWorld(w.id)} className={`relative isolate flex h-14 w-full items-center justify-center px-5 text-base font-extrabold outline-offset-[-3px] md:h-12 md:px-7 ${w.id === world ? 'text-night' : 'text-white hover:text-mango'}`}>
+          <button type="button" aria-current={w.id === world ? 'page' : undefined} onClick={() => onWorld(w.id)} className={`relative isolate flex h-14 w-full items-center justify-center px-1 text-[0.86rem] font-extrabold md:text-base outline-offset-[-3px] md:h-12 md:px-7 ${w.id === world ? 'text-night' : 'text-white hover:text-mango'}`}>
             {w.id === world && <motion.span layoutId="mundo" className="absolute inset-0 -z-10 bg-mango" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
             {w.label}
           </button>

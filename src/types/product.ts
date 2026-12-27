@@ -9,7 +9,7 @@ export type ProductCategory =
   | 'PERFUMES';
 
 /** Sección de la tienda donde se muestra. */
-export type World = 'basquet' | 'skate' | 'perfumes';
+export type World = 'basquet' | 'beisbol' | 'hockey' | 'skate' | 'perfumes';
 
 export type ProductStatus = 'disponible' | 'reservado' | 'vendido';
 

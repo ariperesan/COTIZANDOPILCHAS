@@ -5,7 +5,6 @@ import { clamp01, ease, lerp } from '../ease';
 /** Las fotos viven en public/assets/personajes: `nombre.webp` y `nombre-profundidad.webp` (blanco = la persona). */
 const SHOTS = {
   // focus: centro de la persona, en fracción de la foto. drift: hacia dónde se corre respecto del fondo.
-  jugador: { focus: [0.645, 0.5], drift: [0.016, -0.03], zoom: [1.02, 1.16], nozzle: null },
   skater: { focus: [0.65, 0.5], drift: [-0.022, -0.028], zoom: [1.02, 1.14], nozzle: null },
   'jugador-perfume': { focus: [0.59, 0.44], drift: [-0.014, 0], zoom: [1.02, 1.2], nozzle: [0.51, 0.365] },
   'skater-perfume': { focus: [0.565, 0.42], drift: [-0.014, 0], zoom: [1.02, 1.2], nozzle: [0.495, 0.33] },

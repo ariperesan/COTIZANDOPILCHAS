@@ -2,8 +2,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { prefersReducedMotion, scrollToId } from '../../lib/scroll';
 
-/** Portada de skate: la cámara va pegada a la rueda, la tabla hace un flip y queda mostrando la gráfica. */
-export const SkateHero: React.FC<{ short: boolean; onSeen: () => void }> = ({ short, onSeen }) => {
+const COPY = {
+  // La cámara va pegada a la rueda, la tabla hace un flip y queda mostrando la gráfica.
+  skate: { film: 'calle', label: 'Skate', title: 'New York en la vereda', text: 'Buzos, gorras y zapas para andar en tabla o caminando.', img: '/assets/escenas/skate.webp' },
+  // La pelota viene girando y el bate la saca del estadio.
+  beisbol: { film: 'diamante', label: 'Béisbol', title: 'La sacó del estadio', text: 'Casacas, gorras y camperas de béisbol para usar todos los días.', img: '/assets/escenas/beisbol.webp' },
+  // El disco corre por el hielo y termina en la red.
+  hockey: { film: 'hielo', label: 'Hockey', title: 'Directo a la red', text: 'Camisetas anchas y buzos de hockey sobre hielo, para la calle.', img: '/assets/escenas/hockey.webp' },
+} as const;
+export type FilmWorld = keyof typeof COPY;
+export const filmOf = (w: FilmWorld) => COPY[w].film;
+
+/** Portada con película 3D: al terminar queda la última toma detrás del título. */
+export const FilmHero: React.FC<{ world: FilmWorld; short: boolean; onSeen: () => void }> = ({ world, short, onSeen }) => {
+  const c = COPY[world];
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [landed, setLanded] = useState(false);
@@ -18,7 +30,7 @@ export const SkateHero: React.FC<{ short: boolean; onSeen: () => void }> = ({ sh
         if (!alive || !host.current) return;
         const still = prefersReducedMotion();
         stop = playFilm(host.current, {
-          name: 'calle',
+          name: COPY[world].film,
           short: first.current.short,
           still,
           hold: true,
@@ -39,11 +51,11 @@ export const SkateHero: React.FC<{ short: boolean; onSeen: () => void }> = ({ sh
       alive = false;
       stop?.();
     };
-  }, []);
+  }, [world]);
 
   return (
-    <section id="inicio" aria-label="Skate" className="relative h-[100svh] overflow-hidden bg-night">
-      {!ready && landed && <img src="/assets/escenas/skate.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
+    <section id="inicio" aria-label={c.label} className="relative h-[100svh] overflow-hidden bg-night">
+      {!ready && landed && <img src={c.img} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       <div ref={host} className={`absolute inset-0 transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`} />
       <motion.div
         initial={false}
@@ -51,8 +63,8 @@ export const SkateHero: React.FC<{ short: boolean; onSeen: () => void }> = ({ sh
         transition={{ duration: 0.5, ease: [0.2, 0.9, 0.3, 1] }}
         className="absolute bottom-20 left-0 z-10 max-w-[min(100%,40rem)] bg-night px-5 pb-6 pt-7 md:bottom-28 md:px-10 md:pb-9 md:pt-10"
       >
-        <h1 className="shout text-[clamp(3.6rem,8vw,8.4rem)] text-mango">New York en la vereda</h1>
-        <p className="mt-4 max-w-[36ch] text-lg font-medium leading-snug md:text-xl">Buzos, gorras y zapas para andar en tabla o caminando.</p>
+        <h1 className="shout text-[clamp(3.6rem,8vw,8.4rem)] text-mango">{c.title}</h1>
+        <p className="mt-4 max-w-[36ch] text-lg font-medium leading-snug md:text-xl">{c.text}</p>
         <button type="button" className="btn mt-5" onClick={() => scrollToId('catalogo')}>Ver las pilchas</button>
       </motion.div>
     </section>

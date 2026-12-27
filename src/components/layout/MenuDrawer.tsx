@@ -26,8 +26,8 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ open, onClose, counts, w
       <ul>
         {WORLDS.map((w) => (
           <li key={w.id}>
-            <button type="button" aria-current={w.id === world ? 'page' : undefined} onClick={() => onWorld(w.id)} className="group w-full py-1.5 text-left">
-              <span className={`shout block text-[4.6rem] transition-transform duration-300 group-hover:translate-x-3 ${w.id === world ? 'text-court' : ''}`}>{w.label}</span>
+            <button type="button" aria-current={w.id === world ? 'page' : undefined} onClick={() => onWorld(w.id)} className="group w-full py-1 text-left">
+              <span className={`shout block text-[4rem] transition-transform duration-300 group-hover:translate-x-3 ${w.id === world ? 'text-court' : ''}`}>{w.label}</span>
             </button>
           </li>
         ))}

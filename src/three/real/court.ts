@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { disposeScene, type Cue, type Film } from '../film';
 import { clamp01, ease, lerp, span } from '../ease';
+import { Player } from './player';
 import { canvasTexture, rnd } from './skateboard';
 
 /** Medidas en decímetros: pelota de 24 cm, aro de 45 cm a 3,05 m. */
 const BALL = 1.2;
 const RIM = { y: 30.5, r: 2.28, z: 0 };
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const T = { shot: 2.1, top: 2.75, rim: 3.55, out: 4.35, end: 5.1 };
+/** El jugador tiene sus propias claves en player.ts, con estos mismos tiempos. */
+const T = { shot: 1.4, jump: 2.05, slam: 3.02, rim: 3.2, under: 3.5, out: 4, end: 4.7 };
 
 function leather() {
   const [w, h] = [2048, 1024];
@@ -93,7 +95,7 @@ function parquet() {
 }
 
 /** Tribuna oscura con focos y teléfonos, fuera de foco. */
-const stands = () => canvasTexture(4096, 1024, (c) => {
+export const stands = () => canvasTexture(4096, 1024, (c) => {
   const g = c.createLinearGradient(0, 0, 0, 1024);
   [[0, '#01030c'], [0.35, '#050c2c'], [0.75, '#0b1a4c'], [1, '#050a20']].forEach(([o, v]) => g.addColorStop(o as number, v as string));
   c.fillStyle = g;
@@ -114,6 +116,32 @@ const stands = () => canvasTexture(4096, 1024, (c) => {
   for (let i = 0; i < 190; i++) dot(rnd(i + 0.15) * 4096, 380 + rnd(i + 0.35) * 520, 7 + rnd(i + 0.65) * 13, '225,235,255', 0.25 + rnd(i + 0.7) * 0.5);
   for (let i = 0; i < 26; i++) dot((i + 0.5) * 157.5, 190 + (i % 2) * 40, 44, '255,244,224', 0.95);
 });
+
+/** Luz de estadio para los reflejos: focos arriba, tribuna alrededor y el color del piso. */
+export function arenaLight(renderer: THREE.WebGLRenderer, map: THREE.Texture, floor: string) {
+  const s = new THREE.Scene();
+  const trash: { dispose(): void }[] = [];
+  const add = (g: THREE.BufferGeometry, m: THREE.MeshBasicMaterial) => {
+    trash.push(g, m);
+    const o = new THREE.Mesh(g, m);
+    s.add(o);
+    return o;
+  };
+  add(new THREE.SphereGeometry(60, 24, 12), new THREE.MeshBasicMaterial({ color: '#0c1330', side: THREE.BackSide }));
+  add(new THREE.CylinderGeometry(50, 50, 40, 40, 1, true), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide })).position.y = 14;
+  add(new THREE.CircleGeometry(48, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: floor })).position.y = -5;
+  const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 15, 13), side: THREE.DoubleSide });
+  for (let i = 0; i < 10; i++) {
+    const p = add(new THREE.PlaneGeometry(6, 2.2), lamp);
+    p.position.set((i % 5) * 9 - 18, 26, i < 5 ? 10 : -12);
+    p.lookAt(0, 0, 0);
+  }
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromScene(s, 0.015);
+  pmrem.dispose();
+  trash.forEach((x) => x.dispose());
+  return rt;
+}
 
 /** Red de nylon: rombos que se abren cuando pasa la pelota. */
 class Net {
@@ -158,7 +186,7 @@ class Net {
   }
 }
 
-/** La pelota pica pegada a la cámara, sale al aro, entra limpia y cae sobre la lente. */
+/** La pelota pica pegada a la cámara, el jugador corre, salta y la vuelca, y la pelota cae sobre la lente. */
 export class RealCourt implements Film {
   duration = T.end;
   short = T.shot;
@@ -171,16 +199,22 @@ export class RealCourt implements Film {
   private net = new Net();
   private env: THREE.WebGLRenderTarget;
   private key = new THREE.SpotLight('#fff1dc', 26000, 160, 0.42, 0.5, 2);
+  /** Luz cálida que sigue al jugador. */
+  private spot = new THREE.SpotLight('#ffe0b8', 2600, 90, 0.5, 0.8, 2);
   private aspect = 1.6;
 
-  constructor(renderer: THREE.WebGLRenderer) {
+  static async create(renderer: THREE.WebGLRenderer) {
+    return new RealCourt(renderer, await Player.create(renderer));
+  }
+
+  private constructor(renderer: THREE.WebGLRenderer, private player: Player) {
     renderer.toneMappingExposure = 1.05;
     const map = stands();
     map.wrapS = THREE.RepeatWrapping;
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(330, 330, 260, 64, 1, true), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide }));
     wall.position.y = 105;
     this.scene.background = new THREE.Color('#01030c');
-    this.env = this.lightMap(renderer, map);
+    this.env = arenaLight(renderer, map, '#7a4521');
     this.scene.environment = this.env.texture;
     this.scene.environmentIntensity = 0.75;
 
@@ -208,36 +242,11 @@ export class RealCourt implements Film {
     k.shadow.bias = -0.0008;
     k.shadow.normalBias = 0.03;
     k.shadow.radius = 4;
-    const rim = new THREE.DirectionalLight('#6f93ff', 1.6);
+    const rim = new THREE.DirectionalLight('#86a4ff', 3.4);
     rim.position.set(30, 30, -40);
-    const front = new THREE.DirectionalLight('#ffe3c0', 1.1);
+    const front = new THREE.DirectionalLight('#ffe3c0', 1.5);
     front.position.set(12, 14, 60);
-    this.scene.add(this.roof(), front, this.camera, wall, under, wood, this.lines(), this.ball, this.mirror, this.contact, this.net.mesh, this.hoop(), k, k.target, rim);
-  }
-
-  private lightMap(renderer: THREE.WebGLRenderer, map: THREE.Texture) {
-    const s = new THREE.Scene();
-    const trash: { dispose(): void }[] = [];
-    const add = (g: THREE.BufferGeometry, m: THREE.MeshBasicMaterial) => {
-      trash.push(g, m);
-      const o = new THREE.Mesh(g, m);
-      s.add(o);
-      return o;
-    };
-    add(new THREE.SphereGeometry(60, 24, 12), new THREE.MeshBasicMaterial({ color: '#0c1330', side: THREE.BackSide }));
-    add(new THREE.CylinderGeometry(50, 50, 40, 40, 1, true), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide })).position.y = 14;
-    add(new THREE.CircleGeometry(48, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#7a4521' })).position.y = -5;
-    const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 15, 13), side: THREE.DoubleSide });
-    for (let i = 0; i < 10; i++) {
-      const p = add(new THREE.PlaneGeometry(6, 2.2), lamp);
-      p.position.set((i % 5) * 9 - 18, 26, i < 5 ? 10 : -12);
-      p.lookAt(0, 0, 0);
-    }
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const rt = pmrem.fromScene(s, 0.015);
-    pmrem.dispose();
-    trash.forEach((x) => x.dispose());
-    return rt;
+    this.scene.add(this.roof(), front, this.camera, wall, under, wood, this.lines(), this.ball, this.mirror, this.contact, this.net.mesh, this.player.group, this.hoop(), k, k.target, rim, this.spot, this.spot.target);
   }
 
   /** Techo del estadio: vigas y focos, para cuando la cámara mira hacia arriba. */
@@ -332,9 +341,18 @@ export class RealCourt implements Film {
     c.updateProjectionMatrix();
   }
 
+  /** Pegada al aro cuando la mano baja; el golpe sacude la cámara. */
+  private slam(t: number, hand: THREE.Vector3) {
+    const k = span(t, T.slam, T.under);
+    const hit = t > T.rim ? Math.exp(-(t - T.rim) * 9) * Math.sin((t - T.rim) * 70) * 0.35 : 0;
+    this.shot(V(lerp(10.5, 9.4, k), RIM.y + lerp(4.6, 3.4, k) + hit, lerp(-1.6, -0.6, k)).add(hand), V(-0.6, RIM.y - 0.6 + hit * 0.6, this.aspect < 1 ? 1.5 : 2.6), 50, -0.05);
+  }
+
   update(t: number, width: number, height: number): Cue {
     this.aspect = this.camera.aspect = width / height;
     const b = this.ball;
+    this.player.group.visible = t >= T.shot;
+    if (t >= T.shot) this.player.update(t);
     const hand = V(Math.sin(t * 2.3) * 0.06 + Math.sin(t * 5.3) * 0.025, Math.sin(t * 2.9) * 0.05, 0);
     const cue: Cue = {};
     let squash = 1;
@@ -352,32 +370,30 @@ export class RealCourt implements Film {
       const k = ease(t / T.shot);
       this.shot(V(lerp(0.4, 2.6, k), lerp(1.1, 1.9, k), lerp(49.5, 53.6, k)).add(hand), b.position.clone().setY(lerp(1.7, 2.6, k) + y * 0.3).add(hand), 46, -0.04);
     } else if (t < T.rim) {
-      const u = span(t, T.shot, T.rim);
-      const from = V(0.4, BALL, 47);
-      const to = V(0, RIM.y + BALL * 0.7, 0);
-      b.position.copy(from.lerp(to, u));
-      b.position.y += 4 * 17 * u * (1 - u);
-      b.rotation.set(0.6 - (t - T.shot) * 7, 0.5, 0.35);
-      const p = b.position;
-      if (t < T.top) {
-        const k = span(t, T.shot, T.top);
-        this.shot(V(4.6 - k * 1.5, p.y - 3.4 + k * 1.6, p.z + 9.5).add(hand), p.clone().add(V(-0.6, 0.6, -2)), 40, 0.06);
-      } else {
-        // Desde atrás del vidrio, con la tribuna de fondo.
-        const k = ease(span(t, T.top, T.rim));
-        this.shot(V(lerp(6.4, 5.2, k), RIM.y + lerp(5.2, 4.4, k), lerp(9.8, 8.2, k)).add(hand), V(0, RIM.y + lerp(3.4, 0.2, k), 0), 42, -0.05);
-      }
+      b.position.copy(this.player.ball);
+      b.rotation.set(0.6 - Math.max(0, t - T.jump) * 0.6, 0.5, 0.35);
+      const c = this.player.chest();
+      if (t < T.jump) {
+        // Corre hacia la cámara, que retrocede a ras del piso.
+        const k = span(t, T.shot, T.jump);
+        this.shot(V(lerp(-13, -11, k), lerp(4.5, 3.2, k), c.z - lerp(19, 21, k)).add(hand), c.clone().add(V(0, -2.5, -2)), 44, 0.05);
+      } else if (t < T.slam) {
+        // El vuelo, en cámara lenta y desde abajo.
+        const k = ease(span(t, T.jump, T.slam));
+        this.shot(V(lerp(25, 21, k), lerp(8, 18, k), lerp(17, 10, k)).add(hand), V(0, lerp(17.5, 26, k), lerp(16, 5.5, k)).lerp(c.clone().add(V(0, 2, -1.5)), this.aspect < 1 ? 0.7 : 0), lerp(43, 39, k), lerp(-0.05, 0.04, k));
+      } else this.slam(t, hand);
     } else {
       // Cámara lenta: cruza la red y cae sobre la lente.
       const u = span(t, T.rim, T.end);
-      const y = RIM.y + BALL * 0.7 - 5.6 * u - 9.6 * u * u;
-      b.position.set(0, y, 0);
-      b.rotation.set(-9.5 - (t - T.rim) * 2.2, 0.5, 0.35);
-      const cut = T.rim + 0.32;
-      if (t < cut) this.shot(V(5.2, RIM.y + 4.4, 8.2).add(hand), V(0, lerp(RIM.y + 0.2, y, 0.4), 0), 42, -0.05);
+      const y = RIM.y + BALL * 0.7 - 9 * u - 9 * u * u;
+      const settle = ease(span(t, T.rim, T.rim + 0.12));
+      b.position.set(lerp(this.player.ball.x, 0, settle) * (1 - settle), y, lerp(0.6, 0, settle));
+      b.rotation.set(-(t - T.rim) * 2.2, 0.5, 0.35);
+      if (t < T.under) this.slam(t, hand);
       else {
-        const k = span(t, cut, T.end);
-        this.shot(V(lerp(1.7, 0.35, k), RIM.y - 14.6, lerp(3.4, 0.9, k)), V(0, RIM.y - 2, 0), 40, lerp(0.12, 0.3, k));
+        // Desde abajo de la red: él sigue colgado del aro.
+        const k = span(t, T.under, T.end);
+        this.shot(V(lerp(3.4, 1.4, k), RIM.y - 15, lerp(-2.6, -1, k)), V(0, RIM.y - lerp(4, 2.4, k), lerp(1.8, 0.6, k)), 46, lerp(0.1, 0.26, k));
       }
       cue.opacity = 1 - ease(span(t, T.out, T.end));
     }
@@ -390,7 +406,11 @@ export class RealCourt implements Film {
     this.contact.position.z = b.position.z;
     this.contact.scale.setScalar(1.7 + lift * 0.55);
     this.contact.material.opacity = Math.max(0, 0.95 - lift * 0.2);
-    this.key.target.position.copy(b.position);
+    this.key.target.position.copy(t < T.shot ? b.position : this.player.chest());
+    const c = this.key.target.position;
+    this.spot.position.set(c.x + 20, c.y + 9, c.z - 16);
+    this.spot.target.position.copy(c);
+    this.spot.visible = t >= T.shot;
     this.net.update(t > T.rim - 0.06 ? b.position.y : 99, t, t - T.rim - 0.3);
     return cue;
   }

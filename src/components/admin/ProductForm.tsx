@@ -158,8 +158,7 @@ const Form: React.FC<{ product: Product | null; attempt: Attempt; onClose: () =>
             {perfume ? <span className="field block">Perfumes</span> : (
               <select name="section" value={f.section === 'perfumes' ? '' : f.section} onChange={(e) => set('section', e.target.value as World | '')} className="field">
                 <option value="">Automática: {WORLDS.find((w) => w.id === auto)!.label}</option>
-                <option value="basquet">Básquet</option>
-                <option value="skate">Skate</option>
+                {WORLDS.filter((w) => w.id !== 'perfumes').map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
               </select>
             )}
           </Field>
@@ -173,7 +172,7 @@ const Form: React.FC<{ product: Product | null; attempt: Attempt; onClose: () =>
               </select>
             </Field>
           )}
-          <Field label={perfume ? 'Tipo' : 'Estilo'}>{input('subcategory', { placeholder: perfume ? 'Diseñador o árabe' : 'NBA, skate, New York' })}</Field>
+          <Field label={perfume ? 'Tipo' : 'Estilo'}>{input('subcategory', { placeholder: perfume ? 'Diseñador o árabe' : 'NBA, béisbol, hockey, skate' })}</Field>
           {!perfume && <Field label="Época">{input('era', { placeholder: 'Años 90' })}</Field>}
         </fieldset>
 

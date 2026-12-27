@@ -3,7 +3,7 @@ import { Navbar } from './components/layout/Navbar';
 import { MenuDrawer } from './components/layout/MenuDrawer';
 import { Footer } from './components/layout/Footer';
 import { WorldSwitch } from './components/layout/WorldSwitch';
-import { SkateHero } from './components/store/SkateHero';
+import { FilmHero, filmOf, type FilmWorld } from './components/store/FilmHero';
 import { PerfumesPage } from './components/store/PerfumesPage';
 import { PerfumeBridge } from './components/store/PerfumeBridge';
 import { FilmOverlay, type Playing } from './three/FilmOverlay';
@@ -27,6 +27,15 @@ import { prefersReducedMotion, scrollToId, scrollToY, startSmoothScroll } from '
 
 /** Prenda que abre la portada: la que tiene el modelo 3D. */
 const HERO_SKU = 'CP-MUSC-001';
+
+const BRANDS_TITLE: Record<FilmWorld, string> = {
+  skate: 'Las marcas que se usan en la vereda.',
+  beisbol: 'Las marcas que se usan en el diamante.',
+  hockey: 'Las marcas que se usan sobre el hielo.',
+};
+const isFilmWorld = (w: World): w is FilmWorld => w in BRANDS_TITLE;
+/** Película que lleva de cada sección a los perfumes. */
+const TO_PERFUME: Record<Exclude<World, 'perfumes'>, Playing['name']> = { basquet: 'perfume-basquet', skate: 'perfume-skate', beisbol: 'spray-elite', hockey: 'spray-invictus' };
 
 const StaffPanel = lazy(() => import('./components/admin/StaffPanel').then((m) => ({ default: m.StaffPanel })));
 
@@ -133,7 +142,7 @@ export const App: React.FC = () => {
     setCameFrom(world);
     if (prefersReducedMotion()) return enter(w);
     if (w === 'perfumes') {
-      const name = world === 'skate' ? 'perfume-skate' : 'perfume-basquet';
+      const name = TO_PERFUME[world as Exclude<World, 'perfumes'>];
       return setFilm({ name, short: seen(name) });
     }
     if (w === 'basquet') {
@@ -192,7 +201,6 @@ export const App: React.FC = () => {
     if (res.success) openProduct(null); // el carrito se abre solo: no hace falta avisar
     else setToast(res.message);
   };
-  const saw = useCallback(() => markSeen('calle'), []);
   const isInCart = (id: string) => cart.some((i) => i.product.id === id);
   const openAdmin = () => (isAdminLoggedIn ? setCurrentView('admin') : setAdminLoginOpen(true));
 
@@ -227,10 +235,10 @@ export const App: React.FC = () => {
             <TeamRafters products={here} onPick={pickSearch} />
           </>
         )}
-        {world === 'skate' && (
+        {isFilmWorld(world) && (
           <>
-            <SkateHero short={seen('calle')} onSeen={saw} />
-            <BrandWall products={here} title="Las marcas que se usan en la vereda." onPick={pickSearch} />
+            <FilmHero key={world} world={world} short={seen(filmOf(world))} onSeen={() => markSeen(filmOf(world))} />
+            <BrandWall products={here} title={BRANDS_TITLE[world]} onPick={pickSearch} />
           </>
         )}
         {world === 'perfumes' && !loading && <PerfumesPage products={here} from={cameFrom} isInCart={isInCart} onOpen={openProduct} onAdd={add} onWorld={goWorld} />}

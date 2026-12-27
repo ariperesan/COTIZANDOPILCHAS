@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { PerfumeModel } from './bottles';
 
-export type FilmName = 'cancha' | 'calle' | 'perfume-basquet' | 'perfume-skate' | `spray-${PerfumeModel}`;
+export type FilmName = 'cancha' | 'calle' | 'diamante' | 'hielo' | 'perfume-basquet' | 'perfume-skate' | `spray-${PerfumeModel}`;
 
 /** Lo que se dibuja por encima del 3D en ese instante. */
 export interface Cue {
@@ -27,13 +27,11 @@ export interface Film {
 export async function createFilm(name: FilmName, renderer: THREE.WebGLRenderer): Promise<Film> {
   // Las texturas llevan texto: hay que tener la letra antes de dibujarlas.
   await Promise.all(['italic 900 100px "Sofia Sans Extra Condensed"', '900 100px "Sofia Sans Extra Condensed"', '300 100px "Sofia Sans"', '700 100px "Sofia Sans"'].map((f) => document.fonts.load(f))).catch(() => undefined);
-  if (name === 'cancha' || name === 'calle' || name === 'perfume-basquet' || name === 'perfume-skate') {
+  if (name === 'cancha') return (await import('./real/court')).RealCourt.create(renderer);
+  if (name === 'diamante') return new (await import('./real/diamond')).RealDiamond(renderer);
+  if (name === 'hielo') return new (await import('./real/rink')).RealRink(renderer);
+  if (name === 'calle' || name === 'perfume-basquet' || name === 'perfume-skate') {
     const { PhotoShot, WithPerson } = await import('./real/photo');
-    if (name === 'cancha') {
-      // La pelota pica, el jugador la vuelca y cae por la red.
-      const [court, shot] = [new (await import('./real/court')).RealCourt(renderer), await PhotoShot.create('jugador')];
-      return new WithPerson(court, shot, { duration: court.duration, short: 1.75, reveal: court.reveal, photo: [1.75, 3.5] });
-    }
     if (name === 'calle') {
       const [street, shot] = await Promise.all([import('./real/skate').then((m) => m.RealSkate.create(renderer)), PhotoShot.create('skater')]);
       return new WithPerson(street, shot, { duration: street.duration, short: street.short, reveal: street.reveal, photo: [4.15, 5.3] });

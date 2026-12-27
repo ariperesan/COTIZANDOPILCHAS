@@ -48,8 +48,8 @@ La paleta y estilo se extrajeron directamente de los archivos oficiales de marca
   - Al completar la orden, se activa la lluvia de confetti callejero y la prenda se marca automáticamente como reservada.
 
 ### 3. Secciones y escenas
-- **Básquet** (entrada), **Skate** (`/#skate`) y **Perfumes** (`/#perfumes`). Cada producto va a su sección solo; también se puede elegir a mano en el panel.
-- Las animaciones (pelota al aro, patineta y los dos toques de perfume) son escenas 3D realistas propias, en `src/three/real/`. Los frascos están en `src/three/bottles.ts`. Se ven completas la primera vez de cada visita y después en versión corta. Se pueden saltar, y no se reproducen si el dispositivo pide menos movimiento.
+- **Básquet** (entrada), **Béisbol** (`/#beisbol`), **Hockey** (`/#hockey`), **Skate** (`/#skate`) y **Perfumes** (`/#perfumes`). Cada producto va a su sección solo; también se puede elegir a mano en el panel.
+- Las animaciones (el jugador que la vuelca, el jonrón, el gol de hockey, la patineta y los dos toques de perfume) son escenas 3D realistas propias, en `src/three/real/`. Los frascos están en `src/three/bottles.ts`. El jugador 3D es de Microsoft Rocketbox (licencia MIT, en `public/assets/modelos/jugador/`) y sus movimientos están en `src/three/real/player.ts`. Se ven completas la primera vez de cada visita y después en versión corta. Se pueden saltar, y no se reproducen si el dispositivo pide menos movimiento.
 - Un producto **sin precio** se muestra como "Consultá el precio" y se pide por WhatsApp; no entra al carrito.
 
 ### 4. Panel del equipo
