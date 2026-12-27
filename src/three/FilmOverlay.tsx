@@ -70,12 +70,12 @@ const Screen: React.FC<Omit<FilmOverlayProps, 'film'> & { film: Playing }> = ({ 
     };
   }, [film]);
 
-  const toPerfume = film.name.startsWith('spray');
+  const toPerfume = film.name !== 'cancha';
   return (
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={toPerfume ? 'Animación: dos toques de perfume' : 'Animación: una pelota entra al aro'}
+      aria-label={toPerfume ? 'Animación: se cambia de ropa y se perfuma' : 'Animación: un jugador vuelca la pelota'}
       className="fixed inset-0 z-[70] overflow-hidden"
       exit={{ opacity: 0 }}
       transition={{ duration: toPerfume ? 0.9 : 0.3 }}

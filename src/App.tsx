@@ -133,7 +133,7 @@ export const App: React.FC = () => {
     setCameFrom(world);
     if (prefersReducedMotion()) return enter(w);
     if (w === 'perfumes') {
-      const name = world === 'skate' ? 'spray-sauvage' : 'spray-invictus';
+      const name = world === 'skate' ? 'perfume-skate' : 'perfume-basquet';
       return setFilm({ name, short: seen(name) });
     }
     if (w === 'basquet') {
